@@ -11,17 +11,6 @@ with pkgs; let
   # Miniflare explicitly supports this runtime-path override. Keep its
   # verifier current even when a CLI pins an older Miniflare/workerd pair.
   workerdSecurity = callPackage ./pkgs/workerd-security.nix {};
-  wranglerSecure = symlinkJoin {
-    name = "wrangler-${wrangler.version}";
-    pname = "wrangler";
-    inherit (wrangler) version meta;
-    paths = [(wrangler.override {nodejs = nodejs_22;})];
-    nativeBuildInputs = [makeWrapper];
-    postBuild = ''
-      wrapProgram "$out/bin/wrangler" \
-        --set MINIFLARE_WORKERD_PATH ${lib.getExe workerdSecurity}
-    '';
-  };
   hermesCli = (llmAgentsPkgs.hermes-agent.override {nodejs = nodejs_24;}).overridePythonAttrs (old: {
     # Upstream's exact pins lag these patch releases; retain its import,
     # wrapper, subprocess and CLI checks when relaxing the metadata.
@@ -532,7 +521,6 @@ in
     unzip
     uv
     wget
-    wranglerSecure
     yq-go
     zoxide
     zstd

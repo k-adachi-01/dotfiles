@@ -66,9 +66,9 @@ its effective CA bundle, and statically linked dependencies in scope together.
   wrapper, subprocess and CLI install checks remain enabled.
 - DSH has a separate official Node binary because its loader inspects V8 code.
   Update its version and source hash independently of `nodejs_24`.
-- CF and Wrangler set Miniflare's supported `MINIFLARE_WORKERD_PATH` override
+- CF sets Miniflare's supported `MINIFLARE_WORKERD_PATH` override
   to the pinned workerd 1.20261021.1 binary. Its dependency update includes
-  rustls-webpki 0.103.16. Their original lockfiles may still list an older
+  rustls-webpki 0.103.16. Its original lockfile may still list an older
   bundled binary; inspect the executable selected by the wrapper as well.
   Test the Miniflare/runtime handshake after changing this override.
 - CI obtains the nixpkgs revision from the lockfile without evaluating the local
