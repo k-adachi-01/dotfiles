@@ -147,7 +147,13 @@
             archive = "";
             cmd = command;
             inherit args;
-            env.PATH = "${config.home.homeDirectory}/.local/bin:/run/current-system/sw/bin:/usr/bin:/bin:/usr/sbin:/sbin";
+            env =
+              {
+                PATH = "${config.home.homeDirectory}/.local/bin:/run/current-system/sw/bin:/usr/bin:/bin:/usr/sbin:/sbin";
+              }
+              // lib.optionalAttrs (id == "local-codex") {
+                CODEX_PATH = "/run/current-system/sw/bin/codex";
+              };
           };
         })
         desktopAgents;
