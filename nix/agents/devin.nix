@@ -98,8 +98,76 @@
     dest = "$HOME/.config/devin/mcp_config.json";
     label = "devin-mcp";
   };
+  desktopAgents = [
+    {
+      id = "local-codex";
+      name = "Codex";
+      version = "2.2.2";
+      command = "${config.home.homeDirectory}/.local/bin/codex-acp";
+      args = [];
+    }
+    {
+      id = "local-pi";
+      name = "Pi";
+      version = "0.0.34";
+      command = "${config.home.homeDirectory}/.local/bin/pi-acp";
+      args = [];
+    }
+    {
+      id = "local-antigravity";
+      name = "Antigravity";
+      version = "1.5.13";
+      command = "/run/current-system/sw/bin/agy";
+      args = ["acp"];
+    }
+    {
+      id = "local-kiro";
+      name = "Kiro CLI";
+      version = "3.7.0";
+      command = "${config.home.homeDirectory}/.local/bin/kiro-cli";
+      args = ["acp"];
+    }
+  ];
+  desktopRegistry = {
+    format = "json";
+    value = {
+      version = "1.0.0";
+      extensions = [];
+      agents =
+        map ({
+          id,
+          name,
+          version,
+          command,
+          args,
+        }: {
+          inherit id name version;
+          description = "${name} via the locally installed ACP agent";
+          distribution.binary.darwin-aarch64 = {
+            archive = "";
+            cmd = command;
+            inherit args;
+            env.PATH = "${config.home.homeDirectory}/.local/bin:/run/current-system/sw/bin:/usr/bin:/bin:/usr/sbin:/sbin";
+          };
+        })
+        desktopAgents;
+    };
+    dest = "$HOME/.windsurf/acp/registry.json";
+    label = "devin-desktop-registry";
+  };
+  desktopSettings = {
+    format = "jsonc";
+    value."devin.acp.enabledAgents" = builtins.listToAttrs (map (agent: lib.nameValuePair agent.id true) desktopAgents);
+    dest = "$HOME/Library/Application Support/Devin/User/settings.json";
+    label = "devin-desktop-settings";
+  };
+  desktopEntries = lib.optionals (pkgs.stdenv.hostPlatform.isDarwin && pkgs.stdenv.hostPlatform.isAarch64) [desktopRegistry desktopSettings];
 in {
-  dotfilesAgents.classAMerges = map agentsLib.mkDiffCommand [configEntry mcpEntry];
+  dotfilesAgents.classAMerges = map agentsLib.mkDiffCommand ([configEntry mcpEntry] ++ desktopEntries);
+
+  home.activation.mergeDevinDesktopAcp = lib.mkIf (desktopEntries != []) (lib.hm.dag.entryAfter ["writeBoundary"] (
+    lib.concatMapStringsSep "\n" (entry: agentsLib.mkMergeActivation (entry // {backupDir = "$HOME/.config/devin/backups";})) desktopEntries
+  ));
 
   # Only allow/deny/ask are declared: org_id, setup state, model, theme,
   # version and other app-owned keys survive. These arrays are replaced
