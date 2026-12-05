@@ -93,4 +93,51 @@ in {
   home.activation.mergeAgyMcp = lib.hm.dag.entryAfter ["writeBoundary"] (
     agentsLib.mkMergeActivation (mcpEntry // {inherit backupDir;})
   );
+  # T3 Code runs `antigravity acp` with an isolated `--gemini-dir` under
+  # ~/.t3/userdata/providers/antigravity/<instance-hash>/ and
+  # `--app-data-dir antigravity-acp`. Mirror how T3 Code already symlinks
+  # `antigravity-cli/skills` by linking the shared global MCP config and
+  # CLI OAuth token store into every existing T3 Code Antigravity provider
+  # directory so MCP servers (including Linear) and OAuth state are reused
+  # without hardcoding machine-specific instance IDs in this public repo.
+  home.activation.linkT3AntigravityMcp = lib.hm.dag.entryAfter ["mergeAgyMcp"] ''
+    t3_ag_root="$HOME/.t3/userdata/providers/antigravity"
+    shared_mcp="$HOME/.gemini/config/mcp_config.json"
+    shared_tokens="$HOME/.gemini/antigravity-cli/mcp_oauth_tokens.json"
+    backup_dir="${backupDir}"
+
+    if [ -d "$t3_ag_root" ]; then
+      for provider_dir in "$t3_ag_root"/*; do
+        [ -d "$provider_dir" ] || continue
+
+        if [ -d "$provider_dir/config" ] || [ -d "$provider_dir/antigravity-acp" ]; then
+          mkdir -p "$provider_dir/config"
+          dest_mcp="$provider_dir/config/mcp_config.json"
+          if [ ! -L "$dest_mcp" ] || [ "$(readlink "$dest_mcp")" != "$shared_mcp" ]; then
+            if [ -f "$dest_mcp" ] && [ ! -L "$dest_mcp" ] && [ -s "$dest_mcp" ]; then
+              mkdir -p "$backup_dir"
+              cp -a "$dest_mcp" "$backup_dir/t3-mcp_config.json.$(date +%Y%m%d%H%M%S)"
+            fi
+            ln -sfn "$shared_mcp" "$dest_mcp"
+          fi
+        fi
+
+        if [ -d "$provider_dir/antigravity-acp" ]; then
+          mkdir -p "$(dirname "$shared_tokens")"
+          dest_tokens="$provider_dir/antigravity-acp/mcp_oauth_tokens.json"
+          if [ ! -L "$dest_tokens" ] || [ "$(readlink "$dest_tokens")" != "$shared_tokens" ]; then
+            # If antigravity-acp replaced the symlink via atomic rename on
+            # token refresh, promote the newer token file back before relinking.
+            if [ -f "$dest_tokens" ] && [ ! -L "$dest_tokens" ] && [ -s "$dest_tokens" ]; then
+              if [ ! -f "$shared_tokens" ] || [ "$dest_tokens" -nt "$shared_tokens" ]; then
+                mv "$dest_tokens" "$shared_tokens"
+                chmod 0600 "$shared_tokens"
+              fi
+            fi
+            ln -sfn "$shared_tokens" "$dest_tokens"
+          fi
+        fi
+      done
+    fi
+  '';
 }

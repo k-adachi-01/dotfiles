@@ -38,7 +38,7 @@ Claude Code / Codex / Cursor / Kiro / Devin はいずれも「アプリ本体が
 | Devin | `~/.config/devin/config.json`（`permissions.allow`・`deny`・`ask` と `hooks.UserPromptSubmit` / `hooks.Stop` を宣言） | —（共有 skills は既存の `~/.agents/skills` を参照） | 組織ID・初期設定状態・認証・履歴・セッション・ログ・configバックアップ |
 | Pi | `~/.pi/agent/settings.json`（telemetry と共有 skills のパスのみ宣言）、`~/.pi/agent/web-search.json`（検索ルーティング: RustXNG → OpenAI フォールバック） | `~/.pi/agent/AGENTS.md`, `~/.pi/agent/extensions/task-finish.ts`（commitができたターンだけ `agent_before_settle` で継続を1回要求するguard） | `auth.json`、sessions、cache、その他の extensions、packages、backups、モデル選択などの宣言外設定 |
 | DeepSeek Harness | —（モデル・プロバイダー設定はアプリで管理） | — | 認証、設定、workspaces、plugins、sessions、ログ、その他ランタイムデータ |
-| Antigravity CLI (agy) | `~/.gemini/antigravity-cli/settings.json`（`permissions.allow`・`deny`・`ask` を宣言）, `~/.gemini/config/mcp_config.json`（`mcpServers.linear` を宣言。CLI/App/IDE 共通のグローバル MCP 設定） | —（共有 skills は `programs.agent-skills` の `targets.antigravity-cli` が `~/.gemini/antigravity-cli/skills` へ配布） | `trustedWorkspaces`, `allowNonWorkspaceAccess`, `colorScheme`, 宣言外のローカル MCP サーバー, `~/.gemini/antigravity/mcp_oauth_tokens.json`, `brain/`, `conversations/`, `cache/`, `log/` などランタイム状態・settingsバックアップ |
+| Antigravity CLI (agy) | `~/.gemini/antigravity-cli/settings.json`（`permissions.allow`・`deny`・`ask` を宣言）, `~/.gemini/config/mcp_config.json`（`mcpServers.linear` を宣言。CLI/App/IDE 共通のグローバル MCP 設定。T3 Code の Antigravity ACP プロバイダ配下にも `config/mcp_config.json` と `antigravity-acp/mcp_oauth_tokens.json` を symlink 継承） | —（共有 skills は `programs.agent-skills` の `targets.antigravity-cli` が `~/.gemini/antigravity-cli/skills` へ配布） | `trustedWorkspaces`, `allowNonWorkspaceAccess`, `colorScheme`, 宣言外のローカル MCP サーバー, `~/.gemini/antigravity-cli/mcp_oauth_tokens.json`, `brain/`, `conversations/`, `cache/`, `log/` などランタイム状態・settingsバックアップ |
 | Kiro Crew | — | — | `~/.kiro/crew/**` 全体（`config.json`、sessions、gateway 状態はアプリ所有のランタイム）。ハーネス検出用の `~/.local/bin/{codex-acp,pi-acp,pi}` も repo 管理外の手動 provision（下記「Kiro Crew の agent harness」参照） |
 | Agent Skills | — (`programs.agent-skills` モジュール経由の rsync) | — | — |
 
@@ -146,7 +146,7 @@ Claude Code と Cursor は、Codex/Kiro が確立した merge 機構（`nix/agen
 - CodexはネイティブHTTP MCPとして登録し、`experimental_use_rmcp_client = true`と`codex mcp login linear`を使う。
 - CursorはLinear公式の案内に合わせて`pnpm dlx mcp-remote`経由で接続する。
 - KiroはユーザーMCP設定へHTTPサーバーとして登録し、必要時は`/mcp auth linear`で再認証する。
-- Antigravity（CLI/App/IDE共通）は`~/.gemini/config/mcp_config.json`へStreamable HTTP（`serverUrl`）として登録し、初回は`agy`の`/mcp`またはAntigravity AppのCustomizations → MCP ServersからOAuth認証する。OAuthトークンは`~/.gemini/antigravity/mcp_oauth_tokens.json`へ保存される。
+- Antigravity（CLI/App/IDE/T3 Code ACP 共通）は`~/.gemini/config/mcp_config.json`へStreamable HTTP（`serverUrl`）として登録し、初回は`agy`の`/mcp`またはAntigravity AppのCustomizations → MCP ServersからOAuth認証する。CLI の OAuthトークンは`~/.gemini/antigravity-cli/mcp_oauth_tokens.json`へ保存され、T3 Code 上の Antigravity ACP（`~/.t3/userdata/providers/antigravity/*`）からも symlink 経由で同じ MCP 設定と OAuth トークンを共有する。
 
 詳細な初回認証手順はリポジトリの[`README.md`](../README.md)を参照する。
 

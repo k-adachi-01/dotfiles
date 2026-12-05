@@ -70,7 +70,7 @@ Managed by Nix:
 - `~/.agents/skills` (dynamically populated from the enabled Agent Skills catalog; Devin CLI reads this shared catalog natively)
 - `~/.config/devin/config.json` (`permissions.allow`/`deny`/`ask`, deep-merged on every switch; each array is replaced wholesale)
 - `~/.gemini/antigravity-cli/settings.json` (`permissions.allow`/`deny`/`ask`, deep-merged on every switch; each array is replaced wholesale)
-- `~/.gemini/config/mcp_config.json` (Antigravity global MCP servers such as `linear`, deep-merged on every switch; locally added servers are preserved)
+- `~/.gemini/config/mcp_config.json` (Antigravity global MCP servers such as `linear`, deep-merged on every switch; locally added servers are preserved, and T3 Code's Antigravity ACP provider directories inherit both `mcp_config.json` and `~/.gemini/antigravity-cli/mcp_oauth_tokens.json` via symlinks)
 - `~/.claude/AGENTS.md` (out-of-store symlink)
 - `~/.claude/CLAUDE.md` (out-of-store symlink)
 - `~/.claude/skills` (same dynamic catalog as above)
@@ -132,7 +132,7 @@ All four coding agents receive Linear's official MCP server at `https://mcp.line
 - Codex: run `codex mcp login linear` (the `rmcp` feature is enabled in the managed config).
 - Cursor: authenticate `linear` from the MCP panel after the next switch; its config uses the official `mcp-remote` bridge.
 - Kiro: connect `linear` from the MCP panel, or run `/mcp auth linear` if prompted.
-- Antigravity (CLI / App / IDE): declared in `~/.gemini/config/mcp_config.json` as a Streamable HTTP server (`serverUrl`); run `/mcp` in `agy` (or open Customizations → MCP Servers in the Antigravity App) and authenticate `linear` via OAuth.
+- Antigravity (CLI / App / IDE / T3 Code): declared in `~/.gemini/config/mcp_config.json` as a Streamable HTTP server (`serverUrl`); run `/mcp` in `agy` (or open Customizations → MCP Servers in the Antigravity App) and authenticate `linear` via OAuth. On switch, existing T3 Code Antigravity provider directories (`~/.t3/userdata/providers/antigravity/*`) are symlinked to share `~/.gemini/config/mcp_config.json` and `~/.gemini/antigravity-cli/mcp_oauth_tokens.json`.
 
 The shared endpoint declaration lives in `nix/agents/mcp.nix`; client-specific transport wiring remains in each tool's config file. Do not copy OAuth tokens or API keys into this repository.
 
