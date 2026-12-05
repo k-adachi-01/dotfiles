@@ -1,7 +1,7 @@
-# Antigravity (agy / App / IDE): class A permissions on
+# Antigravity (agy / App / IDE / ACP): class A permissions on
 # ~/.gemini/antigravity-cli/settings.json and class A global MCP servers on
 # ~/.gemini/config/mcp_config.json. Shared skills are delivered to
-# ~/.gemini/antigravity-cli/skills by programs.agent-skills in default.nix.
+# ~/.gemini/config/skills by programs.agent-skills in default.nix.
 #
 # Rule syntax is `action(target)` (command/read_file/write_file/read_url/
 # execute_url/mcp), evaluated deny > ask > allow. `command` rules match
@@ -11,6 +11,7 @@
   config,
   lib,
   pkgs,
+  enableAgentSkills ? true,
   ...
 }: let
   agentsLib = import ./lib.nix {inherit pkgs;};
@@ -140,4 +141,43 @@ in {
       done
     fi
   '';
+  # Antigravity (App / CLI / IDE / ACP) reads personal skills from
+  # <gemini-dir>/config/skills. Remove the deprecated agent-skills-nix
+  # managed ~/.gemini/antigravity-cli/skills directory (which only agy
+  # reads and would shadow ~/.gemini/config/skills with stale entries),
+  # and link ~/.gemini/config/skills into every T3 Code Antigravity ACP
+  # provider directory (whose --gemini-dir is isolated and --app-data-dir
+  # is antigravity-acp, so T3 Code's antigravity-cli/skills link is ignored).
+  home.activation.linkT3AntigravitySkills = lib.mkIf enableAgentSkills (
+    lib.hm.dag.entryAfter ["agent-skills"] ''
+      shared_skills="$HOME/.gemini/config/skills"
+      legacy_cli_skills="$HOME/.gemini/antigravity-cli/skills"
+      t3_ag_root="$HOME/.t3/userdata/providers/antigravity"
+      backup_dir="${backupDir}"
+
+      if [ -d "$shared_skills" ]; then
+        if [ -d "$legacy_cli_skills" ] && [ ! -L "$legacy_cli_skills" ] && [ -f "$legacy_cli_skills/.agent-skills-managed.json" ]; then
+          rm -rf "$legacy_cli_skills"
+        fi
+
+        if [ -d "$t3_ag_root" ]; then
+          for provider_dir in "$t3_ag_root"/*; do
+            [ -d "$provider_dir" ] || continue
+
+            if [ -d "$provider_dir/config" ] || [ -d "$provider_dir/antigravity-acp" ]; then
+              mkdir -p "$provider_dir/config"
+              dest_skills="$provider_dir/config/skills"
+              if [ ! -L "$dest_skills" ] || [ "$(readlink "$dest_skills")" != "$shared_skills" ]; then
+                if [ -e "$dest_skills" ] && [ ! -L "$dest_skills" ]; then
+                  mkdir -p "$backup_dir"
+                  mv "$dest_skills" "$backup_dir/t3-skills.$(date +%Y%m%d%H%M%S)"
+                fi
+                ln -sfn "$shared_skills" "$dest_skills"
+              fi
+            fi
+          done
+        fi
+      fi
+    ''
+  );
 }

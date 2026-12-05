@@ -108,7 +108,7 @@ in {
                   echo "$target -> $(readlink -f "$target" 2>/dev/null || echo "(not a symlink)")"
                 fi
               done
-              for target in "$HOME/.codex/skills" "$HOME/.kiro/skills" "$HOME/.gemini/antigravity-cli/skills"; do
+              for target in "$HOME/.codex/skills" "$HOME/.kiro/skills" "$HOME/.gemini/config/skills"; do
                 if [ -d "$target" ]; then
                   echo "$target: $(find -L "$target" -maxdepth 1 -mindepth 1 -type d | wc -l | tr -d ' ') skill dirs present"
                 fi
@@ -127,7 +127,7 @@ in {
           "$HOME/.agents/skills" \
           "$HOME/.claude/skills" \
           "$HOME/.cursor/skills" \
-          "$HOME/.gemini/antigravity-cli/skills"
+          "$HOME/.gemini/config/skills"
       '';
 
       programs.agent-skills = {
@@ -159,12 +159,14 @@ in {
         targets.claude.enable = true;
         targets.codex.enable = false;
         targets.cursor.enable = true;
-        # Antigravity CLI (agy) reads global skills from
-        # ~/.gemini/antigravity-cli/skills. The module's built-in
-        # `antigravity` target points at the legacy IDE dir
-        # ~/.gemini/antigravity/skills, which agy does not read.
-        targets.antigravity-cli = {
-          dest = "$HOME/.gemini/antigravity-cli/skills";
+        # Antigravity (App / CLI / IDE / ACP) shares global skills from
+        # ~/.gemini/config/skills. Override the module's built-in
+        # `antigravity` target (which defaults to the legacy IDE path
+        # ~/.gemini/antigravity/skills) so every Antigravity surface reads
+        # the same catalog; T3 Code's isolated ACP provider dirs inherit it
+        # via symlink in agy.nix.
+        targets.antigravity = {
+          dest = "$HOME/.gemini/config/skills";
           enable = true;
         };
         targets.kiro = {

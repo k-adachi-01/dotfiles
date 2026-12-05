@@ -38,7 +38,7 @@ Claude Code / Codex / Cursor / Kiro / Devin はいずれも「アプリ本体が
 | Devin | `~/.config/devin/config.json`（`permissions.allow`・`deny`・`ask` と `hooks.UserPromptSubmit` / `hooks.Stop` を宣言） | —（共有 skills は既存の `~/.agents/skills` を参照） | 組織ID・初期設定状態・認証・履歴・セッション・ログ・configバックアップ |
 | Pi | `~/.pi/agent/settings.json`（telemetry と共有 skills のパスのみ宣言）、`~/.pi/agent/web-search.json`（検索ルーティング: RustXNG → OpenAI フォールバック） | `~/.pi/agent/AGENTS.md`, `~/.pi/agent/extensions/task-finish.ts`（commitができたターンだけ `agent_before_settle` で継続を1回要求するguard） | `auth.json`、sessions、cache、その他の extensions、packages、backups、モデル選択などの宣言外設定 |
 | DeepSeek Harness | —（モデル・プロバイダー設定はアプリで管理） | — | 認証、設定、workspaces、plugins、sessions、ログ、その他ランタイムデータ |
-| Antigravity CLI (agy) | `~/.gemini/antigravity-cli/settings.json`（`permissions.allow`・`deny`・`ask` を宣言）, `~/.gemini/config/mcp_config.json`（`mcpServers.linear` を宣言。CLI/App/IDE 共通のグローバル MCP 設定。T3 Code の Antigravity ACP プロバイダ配下にも `config/mcp_config.json` と `antigravity-acp/mcp_oauth_tokens.json` を symlink 継承） | —（共有 skills は `programs.agent-skills` の `targets.antigravity-cli` が `~/.gemini/antigravity-cli/skills` へ配布） | `trustedWorkspaces`, `allowNonWorkspaceAccess`, `colorScheme`, 宣言外のローカル MCP サーバー, `~/.gemini/antigravity-cli/mcp_oauth_tokens.json`, `brain/`, `conversations/`, `cache/`, `log/` などランタイム状態・settingsバックアップ |
+| Antigravity (agy / App / IDE / ACP) | `~/.gemini/antigravity-cli/settings.json`（`permissions.allow`・`deny`・`ask` を宣言）, `~/.gemini/config/mcp_config.json`（`mcpServers.linear` を宣言。CLI/App/IDE 共通のグローバル MCP 設定。T3 Code の Antigravity ACP プロバイダ配下にも `config/mcp_config.json`・`config/skills` と `antigravity-acp/mcp_oauth_tokens.json` を symlink 継承） | —（共有 skills は `programs.agent-skills` の `targets.antigravity` が `~/.gemini/config/skills` へ配布し、T3 Code ACP へ symlink 継承） | `trustedWorkspaces`, `allowNonWorkspaceAccess`, `colorScheme`, 宣言外のローカル MCP サーバー, `~/.gemini/antigravity-cli/mcp_oauth_tokens.json`, `brain/`, `conversations/`, `cache/`, `log/` などランタイム状態・settingsバックアップ |
 | Kiro Crew | — | — | `~/.kiro/crew/**` 全体（`config.json`、sessions、gateway 状態はアプリ所有のランタイム）。ハーネス検出用の `~/.local/bin/{codex-acp,pi-acp,pi}` も repo 管理外の手動 provision（下記「Kiro Crew の agent harness」参照） |
 | Agent Skills | — (`programs.agent-skills` モジュール経由の rsync) | — | — |
 
@@ -59,7 +59,7 @@ Codexでは `hooks.json` の `UserPromptSubmit` をreason-networkが使うため
 | Claude Code | クラスA merge（`settings.json`/`.mcp.json`/`keybindings.json`）+ クラスB link（`AGENTS.md`/`CLAUDE.md`/`statusline.py`/`notify-done.sh`）（済） | 同左（完了） | PR8 完了 |
 | Cursor | クラスA merge（`cli-config.json`/`mcp.json`）+ クラスB link（`AGENTS.md`/`statusline.sh`）（済） | 同左（完了） | PR8 完了 |
 | Devin | クラスA merge（`config.json` の `permissions.allow`・`deny`・`ask`）+ 既存の共有 skills カタログを利用 | 同左（完了） | Devin管理追加 |
-| Antigravity CLI (agy) | クラスA merge（`settings.json` の `permissions.allow`・`deny`・`ask`、`~/.gemini/config/mcp_config.json` の `mcpServers.linear`）+ 既存の skills ターゲット `antigravity-cli` を利用 | 同左（完了） | agy管理追加 |
+| Antigravity (agy / App / IDE / ACP) | クラスA merge（`settings.json` の `permissions.allow`・`deny`・`ask`、`~/.gemini/config/mcp_config.json` の `mcpServers.linear`）+ 共有 skills ターゲット `antigravity`（`~/.gemini/config/skills` + T3 Code ACP symlink）を利用 | 同左（完了） | agy管理追加 |
 | Agent Skills flake input | `path:/Users/adachi/agent-skills`（ローカル checkout、GitHub 認証不要） | 同左（完了） | PR5 で一時的に GitHub pin、PR13 で path に戻した |
 
 既存4ツールは2026-07時点で統一モデルへ移行済み。Devin・agyも同じクラスA merge基盤で管理する。旧方式（Claude/Cursorの Nix store symlink、Codex/Kiro の seed-only）は全廃した。
