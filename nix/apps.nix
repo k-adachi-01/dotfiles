@@ -23,6 +23,7 @@
       "devin-desktop"
       "ghostty"
       "google-chrome"
+      "google-gemini"
       "grok-bot"
       "herdr-app"
       "obsidian"
