@@ -38,7 +38,7 @@ Claude Code / Codex / Cursor / Kiro / Devin はいずれも「アプリ本体が
 | Devin | `~/.config/devin/config.json`（`permissions.allow`・`deny`・`ask` と `hooks.UserPromptSubmit` / `hooks.Stop` を宣言） | —（共有 skills は既存の `~/.agents/skills` を参照） | 組織ID・初期設定状態・認証・履歴・セッション・ログ・configバックアップ |
 | Pi | `~/.pi/agent/settings.json`（telemetry と共有 skills のパスのみ宣言）、`~/.pi/agent/web-search.json`（検索ルーティング: RustXNG → OpenAI フォールバック） | `~/.pi/agent/AGENTS.md`, `~/.pi/agent/extensions/task-finish.ts`（commitができたターンだけ `agent_before_settle` で継続を1回要求するguard） | `auth.json`、sessions、cache、その他の extensions、packages、backups、モデル選択などの宣言外設定 |
 | DeepSeek Harness | —（モデル・プロバイダー設定はアプリで管理） | — | 認証、設定、workspaces、plugins、sessions、ログ、その他ランタイムデータ |
-| Antigravity CLI (agy) | `~/.gemini/antigravity-cli/settings.json`（`permissions.allow`・`deny`・`ask` を宣言） | —（共有 skills は `programs.agent-skills` の `targets.antigravity-cli` が `~/.gemini/antigravity-cli/skills` へ配布） | `trustedWorkspaces`, `allowNonWorkspaceAccess`, `colorScheme`, `brain/`, `conversations/`, `cache/`, `log/` などランタイム状態・settingsバックアップ |
+| Antigravity CLI (agy) | `~/.gemini/antigravity-cli/settings.json`（`permissions.allow`・`deny`・`ask` を宣言）, `~/.gemini/config/mcp_config.json`（`mcpServers.linear` を宣言。CLI/App/IDE 共通のグローバル MCP 設定） | —（共有 skills は `programs.agent-skills` の `targets.antigravity-cli` が `~/.gemini/antigravity-cli/skills` へ配布） | `trustedWorkspaces`, `allowNonWorkspaceAccess`, `colorScheme`, 宣言外のローカル MCP サーバー, `~/.gemini/antigravity/mcp_oauth_tokens.json`, `brain/`, `conversations/`, `cache/`, `log/` などランタイム状態・settingsバックアップ |
 | Kiro Crew | — | — | `~/.kiro/crew/**` 全体（`config.json`、sessions、gateway 状態はアプリ所有のランタイム）。ハーネス検出用の `~/.local/bin/{codex-acp,pi-acp,pi}` も repo 管理外の手動 provision（下記「Kiro Crew の agent harness」参照） |
 | Agent Skills | — (`programs.agent-skills` モジュール経由の rsync) | — | — |
 
@@ -59,7 +59,7 @@ Codexでは `hooks.json` の `UserPromptSubmit` をreason-networkが使うため
 | Claude Code | クラスA merge（`settings.json`/`.mcp.json`/`keybindings.json`）+ クラスB link（`AGENTS.md`/`CLAUDE.md`/`statusline.py`/`notify-done.sh`）（済） | 同左（完了） | PR8 完了 |
 | Cursor | クラスA merge（`cli-config.json`/`mcp.json`）+ クラスB link（`AGENTS.md`/`statusline.sh`）（済） | 同左（完了） | PR8 完了 |
 | Devin | クラスA merge（`config.json` の `permissions.allow`・`deny`・`ask`）+ 既存の共有 skills カタログを利用 | 同左（完了） | Devin管理追加 |
-| Antigravity CLI (agy) | クラスA merge（`settings.json` の `permissions.allow`・`deny`・`ask`）+ 既存の skills ターゲット `antigravity-cli` を利用 | 同左（完了） | agy管理追加 |
+| Antigravity CLI (agy) | クラスA merge（`settings.json` の `permissions.allow`・`deny`・`ask`、`~/.gemini/config/mcp_config.json` の `mcpServers.linear`）+ 既存の skills ターゲット `antigravity-cli` を利用 | 同左（完了） | agy管理追加 |
 | Agent Skills flake input | `path:/Users/adachi/agent-skills`（ローカル checkout、GitHub 認証不要） | 同左（完了） | PR5 で一時的に GitHub pin、PR13 で path に戻した |
 
 既存4ツールは2026-07時点で統一モデルへ移行済み。Devin・agyも同じクラスA merge基盤で管理する。旧方式（Claude/Cursorの Nix store symlink、Codex/Kiro の seed-only）は全廃した。
@@ -78,7 +78,7 @@ Codexでは `hooks.json` の `UserPromptSubmit` をreason-networkが使うため
 
 ### agy（Antigravity CLI）の permissions
 
-`nix/agents/agy.nix` は `~/.gemini/antigravity-cli/settings.json` の `permissions.allow`・`deny`・`ask` を宣言し、Devin と同じ `mkMergeActivation`/`mkDiffCommand` で merge する。switch 前のファイルは `~/.gemini/antigravity-cli/backups/` へ保存する。`trustedWorkspaces`、`allowNonWorkspaceAccess`、`colorScheme` 等は宣言せず、ローカルの値を保持する。
+`nix/agents/agy.nix` は `~/.gemini/antigravity-cli/settings.json` の `permissions.allow`・`deny`・`ask` と `~/.gemini/config/mcp_config.json` の `mcpServers.linear`（Antigravity CLI/App/IDE 共通のグローバル MCP 設定）を宣言し、Devin と同じ `mkMergeActivation`/`mkDiffCommand` で merge する。switch 前のファイルはいずれも `~/.gemini/antigravity-cli/backups/` へ保存する。`trustedWorkspaces`、`allowNonWorkspaceAccess`、`colorScheme` や他のローカル MCP サーバー定義は宣言せず、ローカルの値を保持する。
 
 ルールは `action(target)` 形式。アクションは `command`・`read_file`・`write_file`・`read_url`・`execute_url`・`mcp` で、評価順は deny > ask > allow と固定される（Kiroのdeny優先と同じ）。`command` のターゲットは単語単位の先頭一致（`command(git push)` は `git push origin main` にも効く）。`regex:` プリフィックスを付けると空白区切りトークンごとにアンカー付き正規表現 `^(?:pattern)$` として評価される（例: `command(regex:npm run (build|lint|test))`）。Go の regexp のため lookahead は使えない。
 
@@ -146,6 +146,7 @@ Claude Code と Cursor は、Codex/Kiro が確立した merge 機構（`nix/agen
 - CodexはネイティブHTTP MCPとして登録し、`experimental_use_rmcp_client = true`と`codex mcp login linear`を使う。
 - CursorはLinear公式の案内に合わせて`pnpm dlx mcp-remote`経由で接続する。
 - KiroはユーザーMCP設定へHTTPサーバーとして登録し、必要時は`/mcp auth linear`で再認証する。
+- Antigravity（CLI/App/IDE共通）は`~/.gemini/config/mcp_config.json`へStreamable HTTP（`serverUrl`）として登録し、初回は`agy`の`/mcp`またはAntigravity AppのCustomizations → MCP ServersからOAuth認証する。OAuthトークンは`~/.gemini/antigravity/mcp_oauth_tokens.json`へ保存される。
 
 詳細な初回認証手順はリポジトリの[`README.md`](../README.md)を参照する。
 

@@ -1,5 +1,6 @@
-# Antigravity CLI (agy): class A permissions on
-# ~/.gemini/antigravity-cli/settings.json. Shared skills are delivered to
+# Antigravity (agy / App / IDE): class A permissions on
+# ~/.gemini/antigravity-cli/settings.json and class A global MCP servers on
+# ~/.gemini/config/mcp_config.json. Shared skills are delivered to
 # ~/.gemini/antigravity-cli/skills by programs.agent-skills in default.nix.
 #
 # Rule syntax is `action(target)` (command/read_file/write_file/read_url/
@@ -7,11 +8,14 @@
 # word-prefixes literally; `regex:` evaluates each whitespace-separated
 # token as an anchored regular expression.
 {
+  config,
   lib,
   pkgs,
   ...
 }: let
   agentsLib = import ./lib.nix {inherit pkgs;};
+  shared = import ./mcp.nix {inherit config pkgs;};
+  backupDir = "$HOME/.gemini/antigravity-cli/backups";
   settingsEntry = {
     format = "json";
     # Mirrors the shared Kiro/Devin stance: permissive base plus explicit
@@ -65,14 +69,28 @@
     dest = "$HOME/.gemini/antigravity-cli/settings.json";
     label = "agy-settings";
   };
+  # Global MCP config shared across Antigravity surfaces (CLI, App, IDE).
+  # Only mcpServers.linear is declared so locally added servers
+  # (e.g. reason-network, gemini-notebook) and per-server toggles survive.
+  mcpEntry = {
+    format = "json";
+    value.mcpServers.linear = {
+      serverUrl = shared.linearMcpUrl;
+    };
+    dest = "$HOME/.gemini/config/mcp_config.json";
+    label = "agy-mcp";
+  };
 in {
-  dotfilesAgents.classAMerges = map agentsLib.mkDiffCommand [settingsEntry];
+  dotfilesAgents.classAMerges = map agentsLib.mkDiffCommand [settingsEntry mcpEntry];
 
   # Only permissions is declared: trustedWorkspaces, allowNonWorkspaceAccess,
   # colorScheme and other app-owned keys survive. These arrays are replaced
   # wholesale on switch; rules added via /permissions must be promoted here
   # to persist.
   home.activation.mergeAgySettings = lib.hm.dag.entryAfter ["writeBoundary"] (
-    agentsLib.mkMergeActivation (settingsEntry // {backupDir = "$HOME/.gemini/antigravity-cli/backups";})
+    agentsLib.mkMergeActivation (settingsEntry // {inherit backupDir;})
+  );
+  home.activation.mergeAgyMcp = lib.hm.dag.entryAfter ["writeBoundary"] (
+    agentsLib.mkMergeActivation (mcpEntry // {inherit backupDir;})
   );
 }
