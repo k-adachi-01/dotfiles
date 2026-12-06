@@ -33,7 +33,7 @@
 
 同じマシンで人間が作業している。エージェントの都合でフォーカス・カーソル・画面を動かさない。
 
-- Web ページは `agent-browser`（既定は headless。ウィンドウも出ず、フォーカスも動かない）。**ユーザーの Chrome を操作対象にしない。** ログインが必要なサイトは agent-browser の専用 `--profile` に一度だけ通し、以降は再利用する。
+- Web ページは `agent-browser`（既定は headless。ウィンドウも出ず、フォーカスも動かない）。**ユーザーの Chrome を操作対象にしない（`--cdp` / `--auto-connect` / Chrome 実プロファイル名での接続禁止）。** ログインが必要なサイトは専用プロファイル（`~/.agent-browser/profiles/<name>`、既定 `default`）に一度だけ `--headed` で手動ログイン→`close` で保存し、以降はヘッドレスで `--profile` を明示指定して再利用する（並列ロック競合を避けるため `AGENT_BROWSER_PROFILE` で全体固定しない）。
 - ユーザーが「このブラウザ（自分の Chrome）でやって」と指示しても、まず agent-browser + 専用プロファイルで代替できないかを確認する。代替できるならそう提案し、`agent-desktop` でのブラウザ操作は最後の手段にする。
 - `agent-desktop` では次を禁止する。
   - `open -a` / `osascript ... activate` / `focus-window` を**リトライループに入れる**こと。前面化しないなら原因を報告して止まる。
