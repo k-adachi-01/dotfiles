@@ -26,6 +26,7 @@
       "google-gemini"
       "grok-bot"
       "herdr-app"
+      "linear"
       "logi-options+"
       "obsidian"
       "stablyai/orca/orca"
