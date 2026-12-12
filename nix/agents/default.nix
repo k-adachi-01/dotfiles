@@ -136,23 +136,19 @@ in {
           input = "agent-skills";
           filter.maxDepth = 1;
         };
-        # AWS official toolkit skills. subdir points at core-skills so
-        # discovered ids stay flat (nested relative paths become nested
-        # ids). Widen coverage with more subdir sources under
-        # skills/specialized-skills/* when needed.
+        # AWS official toolkit skills. Disabled by default to stay within
+        # skill-catalog context budgets; enable individual skills via
+        # `skills.enable` below when needed (e.g. "aws-cdk", "aws-iam").
         sources.aws-toolkit = {
           input = "aws-agent-toolkit";
           subdir = "skills/core-skills";
         };
-        # Third-party skill: turns terminal output into styled HTML pages.
-        # plugins/ is the catalog root (plugins/visual-explainer/SKILL.md);
-        # the repo's skills/visual-explainer symlink is intentionally not
-        # used so the bundle never depends on cross-dir links.
-        sources.visual-explainer = {
-          input = "visual-explainer";
-          subdir = "plugins";
-        };
-        skills.enableAll = ["personal" "aws-toolkit" "visual-explainer"];
+        skills.enableAll = ["personal"];
+        skills.enable = [
+          # Enable specific aws-toolkit skills on demand, e.g.:
+          # "aws-cdk"
+          # "aws-iam"
+        ];
         # Devin CLI discovers this shared user catalog natively; no separate
         # Devin mirror or tool-specific synchronization is needed.
         targets.agents.enable = true;

@@ -3,7 +3,7 @@
     "agent-skills": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-a9X2xc2CR8XZkCffFiifMhQBOSdjIYxF6ZbhKoYmjR8=",
+        "narHash": "sha256-yKbFWdW+IG5jqO086tu/ZWQprUN2uSTG6Ay3PFvFDBw=",
         "path": "/Users/adachi/agent-skills",
         "type": "path"
       },
@@ -349,8 +349,7 @@
         "nixpkgs": "nixpkgs_3",
         "nixpkgs-build": "nixpkgs-build",
         "nixpkgs-devin": "nixpkgs-devin",
-        "nixvim": "nixvim",
-        "visual-explainer": "visual-explainer"
+        "nixvim": "nixvim"
       }
     },
     "systems": {
@@ -403,22 +402,6 @@
       "original": {
         "owner": "numtide",
         "repo": "treefmt-nix",
-        "type": "github"
-      }
-    },
-    "visual-explainer": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1795649081,
-        "narHash": "sha256-spqliedOCmKq/RWPUN0AYKO+fATjmLcbOtd5bzBjNuM=",
-        "owner": "nicobailon",
-        "repo": "visual-explainer",
-        "rev": "916b21212eac7ed002d00ef5dd12695099775521",
-        "type": "github"
-      },
-      "original": {
-        "owner": "nicobailon",
-        "repo": "visual-explainer",
         "type": "github"
       }
     }
