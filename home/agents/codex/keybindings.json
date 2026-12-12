@@ -1,6 +1,10 @@
 [
   {
     "command": "globalDictationHold",
-    "key": "Command+Alt+Z"
+    "key": null
+  },
+  {
+    "command": "globalDictationSingleTap",
+    "key": "Ctrl+Shift+D"
   }
 ]
