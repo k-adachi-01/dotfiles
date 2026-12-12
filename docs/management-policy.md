@@ -112,6 +112,8 @@ Codex の標準モデルは Nix で固定しない。`configEntry.removeKeys = [
 
 ### Kiro merge / Power形式
 
+macOSのKiro IDEは`nix/apps.nix`のHomebrew caskで管理する。Kiro CLIは公式のstandalone版を`~/.local/bin/kiro-cli`へインストールし、`kiro-cli update`で更新する。CLI 3.0以降は旧デスクトップアプリとインライン補完が廃止されたため、shell起動時に`kiro-cli init zsh pre/post`を呼ばない。Kiro Crewのデスクトップ版はAbout画面の更新機能で更新する。
+
 Kiro のユーザー設定（`settings/cli.json`/`settings/mcp.json`/`settings/kiro_cli_theme.json`/`settings/permissions.yaml`）は、`nix/agents/mcp.nix` の `pkgs.formats.json{}.generate` または `pkgs.formats.yaml{}.generate` が生成するstoreファイルを `declaredFile` として class A merge する。Kiro が管理する `~/.kiro/powers.json` と `~/.kiro/powers.mcp.json` は Nix/Git の対象から外す。これらはPowerのインストール登録や旧形式のMCPカタログであり、公開リポジトリにインストール時刻や端末ローカルの登録状態を固定しない。
 
 ローカルPowerは Agent Plugins 形式で `home/agents/kiro/powers/<name>/` に保持し、ファイル単位の out-of-store symlink で `~/.kiro/powers/<name>/` へ公開する。各Powerは `plugin.json`、必要に応じて `mcp.json`・`skills/<skill-name>/SKILL.md`・`dev.kiro/steering/*.md` を含める。Power内のMCP設定は公式Agent Plugins schemaに合わせる。Powerに属さないサーバーは `~/.kiro/settings/mcp.json` の通常の `mcpServers` に宣言する。

@@ -216,11 +216,6 @@ in {
             PROMPT='%F{244}+-%f %F{114}%n%f%F{244}@%f%F{117}%m%f %F{244}in%f %B%F{117}%3~%f%b%F{221}''${vcs_info_msg_0_}%f
       %F{244}+-%f %F{114}%#%f '
 
-            ${lib.optionalString isDarwin ''
-        if command -v kiro-cli >/dev/null 2>&1; then
-          source <(SHELL=/bin/zsh kiro-cli init zsh post | sed '/if \[ -z "''${Q_INLINE_OPT_IN_MIGRATION}" \]; then/,/^fi$/d')
-        fi
-      ''}
     '';
   };
 
