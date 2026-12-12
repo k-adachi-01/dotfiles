@@ -108,13 +108,13 @@ with pkgs; let
     then
       stdenvNoCC.mkDerivation rec {
         pname = "codex";
-        version = "0.171.0";
+        version = "0.177.3";
         src = fetchurl {
           url = "https://github.com/openai/codex/releases/download/rust-v${version}/codex-package-${stdenv.hostPlatform.rust.rustcTarget}.tar.gz";
           sha256 =
             {
-              aarch64-darwin = "sha256-WMiAMuxEbnKSLZEdjwN3MQLaIMFqYFnPIfZ0S85X8hA=";
-              x86_64-darwin = "sha256-3RMOoyF7Tm/kRUyZlJ4LKOLoqa2NqMOnXwxyZfq3FTs=";
+              aarch64-darwin = "sha256-XNf8R1K3+QQ/y78Abr47xzPHFx7lzb8Rb9Q98ZSblzY=";
+              x86_64-darwin = "sha256-QNtRlZX+OO0ZMCnLsA1JI01hL0pmHLU+ZnjbbU6To4k=";
             }.${
               system
             };
