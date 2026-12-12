@@ -510,6 +510,7 @@ in
     shellcheck
     shfmt
     (lib.hiPrio slackCli)
+    (callPackage ./pkgs/speech-cpp.nix {})
     starship
     statix
     tealdeer
