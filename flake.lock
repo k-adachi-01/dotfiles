@@ -3,7 +3,7 @@
     "agent-skills": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-YkmNABr4w7nkYeAMUw4vlaec3gpp8IivdIQQg21VTi0=",
+        "narHash": "sha256-a9X2xc2CR8XZkCffFiifMhQBOSdjIYxF6ZbhKoYmjR8=",
         "path": "/Users/adachi/agent-skills",
         "type": "path"
       },
@@ -17,11 +17,11 @@
         "nixpkgs": "nixpkgs"
       },
       "locked": {
-        "lastModified": 1794456227,
-        "narHash": "sha256-qu7S1arVl+Q6H/yZhJ2VdeDY/kBxY8mK8m6U49M0alk=",
+        "lastModified": 1795905462,
+        "narHash": "sha256-oclABsy5ng/iVA4OHtdxQVVN2ooVNBniWINnybJDJd4=",
         "owner": "Kyure-A",
         "repo": "agent-skills-nix",
-        "rev": "93a02cb60eda167de8c5baa085e4a2bcfc71b885",
+        "rev": "6286dc27cb0dc3eb8eb3eea50d750efd54bdfc07",
         "type": "github"
       },
       "original": {
@@ -33,11 +33,11 @@
     "aws-agent-toolkit": {
       "flake": false,
       "locked": {
-        "lastModified": 1795218628,
-        "narHash": "sha256-0Q1ZZfWlpnUNRZybZcXQwt2HNGPR66DN0M1A/mZh5rI=",
+        "lastModified": 1796456595,
+        "narHash": "sha256-sn8FgkT1vHYv4Omw6uNw7KdPIn5R82WmSwwHyYhnBTs=",
         "owner": "aws",
         "repo": "agent-toolkit-for-aws",
-        "rev": "947a491774eed33d2a117bbecea50debc6ac1a20",
+        "rev": "47fdb97647ceb24ee8fa4d98ad93f6fdd7e8b723",
         "type": "github"
       },
       "original": {
@@ -409,11 +409,11 @@
     "visual-explainer": {
       "flake": false,
       "locked": {
-        "lastModified": 1793840292,
-        "narHash": "sha256-oAod2Oc0wqlGjpbrbzlIq7RA5eeYsJMqHuzNqoRK0tU=",
+        "lastModified": 1795649081,
+        "narHash": "sha256-spqliedOCmKq/RWPUN0AYKO+fATjmLcbOtd5bzBjNuM=",
         "owner": "nicobailon",
         "repo": "visual-explainer",
-        "rev": "9d5f880b7e8e0a9a80c890b8e1bb6918b68481ad",
+        "rev": "916b21212eac7ed002d00ef5dd12695099775521",
         "type": "github"
       },
       "original": {
