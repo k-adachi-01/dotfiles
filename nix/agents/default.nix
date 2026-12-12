@@ -160,15 +160,10 @@ in {
         targets.codex.enable = false;
         targets.cursor.enable = true;
         # Antigravity (App / CLI / IDE / ACP) shares global skills from
-        # ~/.gemini/config/skills. Override the module's built-in
-        # `antigravity` target (which defaults to the legacy IDE path
-        # ~/.gemini/antigravity/skills) so every Antigravity surface reads
-        # the same catalog; T3 Code's isolated ACP provider dirs inherit it
-        # via symlink in agy.nix.
-        targets.antigravity = {
-          dest = "$HOME/.gemini/config/skills";
-          enable = true;
-        };
+        # ~/.gemini/config/skills (the module's built-in `antigravity`
+        # target). T3 Code's isolated ACP provider dirs inherit it via
+        # symlink in agy.nix.
+        targets.antigravity.enable = true;
         targets.kiro = {
           dest = "$HOME/.kiro/skills";
           enable = false;
