@@ -160,7 +160,7 @@ in {
         cc = "claude --permission-mode acceptEdits";
         cdx = "codex --sandbox workspace-write --ask-for-approval on-request";
         cdx-bedrock = "codex --profile bedrock --sandbox workspace-write --ask-for-approval on-request";
-        # cdx-gemini / cdx-deepseek inject AI_GATEWAY_API_KEY from BWS (see initContent).
+        # cdx-gemini / cdx-deepseek use the private Varlock Gateway launcher (see initContent).
         csr = "cursor-agent";
         la = "ls -A";
         ll = "ls -alF";
@@ -178,29 +178,14 @@ in {
             set -o vi
             setopt prompt_subst
 
-            # Run Codex with a Gateway profile, injecting AI_GATEWAY_API_KEY at
-            # call time. The token is fetched from Bitwarden Secrets Manager (BWS),
-            # whose access token lives in the macOS Keychain. Nothing is written to
-            # disk or exported into the persistent environment.
+            # Keep the BWS UUID and the pinned proxy runtime outside public dotfiles.
             _cdx-gateway() {
-              local gateway_profile="$1"
-              shift
-              local bws_secret_name="261031_AI_GATEWAY_KEY"
-              local bws_token key
-              bws_token="$(security find-generic-password -s bws-access-token -w 2>/dev/null)" || {
-                print -u2 "cdx-$gateway_profile: could not read bws-access-token from Keychain"
-                return 1
-              }
-              key="$(
-                BWS_ACCESS_TOKEN="$bws_token" bws secret list -o json 2>/dev/null \
-                  | python3 -c 'import sys,json;n=sys.argv[1];print(next((s["value"] for s in json.load(sys.stdin) if s["key"]==n),""))' "$bws_secret_name"
-              )"
-              if [ -z "$key" ]; then
-                print -u2 "cdx-$gateway_profile: secret $bws_secret_name not found in BWS"
+              local launcher="$HOME/.local/share/varlock-gateway/current/gateway.sh"
+              if [[ ! -x "$launcher" ]]; then
+                print -u2 "Varlock Gateway unavailable. Install the reviewed launcher before using this profile."
                 return 1
               fi
-              AI_GATEWAY_API_KEY="$key" codex --profile "$gateway_profile" \
-                --sandbox workspace-write --ask-for-approval on-request "$@"
+              "$launcher" "$@"
             }
 
             cdx-gemini() { _cdx-gateway gemini "$@"; }

@@ -123,7 +123,7 @@ Credentials, sessions, caches, plugins, and DeepSeek's app-managed settings stay
 
 ### Codex profiles
 
-The `~/.codex/{gemini,bedrock,deepseek}.config.toml` files are Codex configuration profiles: plain config files selected at launch with `codex --profile <name>` (for example `codex --profile deepseek`). They are class B symlinks, so editing `home/agents/codex/*.config.toml` takes effect without a switch. The `gemini` and `deepseek` profiles route `google/gemini-3.8-flash` and `deepseek/deepseek-v4.1-flash`, respectively, through Vercel AI Gateway (`env_key = "AI_GATEWAY_API_KEY"`), so that environment variable must be set before launching; the key itself is never committed.
+The `~/.codex/{gemini,bedrock,deepseek}.config.toml` files are Codex configuration profiles: plain config files selected at launch with `codex --profile <name>` (for example `codex --profile deepseek`). They are class B symlinks, so editing `home/agents/codex/*.config.toml` takes effect without a switch. The `gemini` and `deepseek` profiles route `google/gemini-3.8-flash` and `deepseek/deepseek-v4.1-flash`, respectively, through Vercel AI Gateway (`env_key = "AI_GATEWAY_API_KEY"`), so launch them with `cdx-gemini` or `cdx-deepseek` on macOS. Install the pinned runtime first with `./install-gateway.sh <BWS-UUID>` from the reviewed varlock-credential-proxy checkout. The private launcher at `~/.local/share/varlock-gateway/current/gateway.sh` supplies a placeholder and authorizes POST /codex/v1/responses. Missing configuration or failed authentication stops the launch. Never set a real key in the shell.
 
 ### Linear MCP
 
