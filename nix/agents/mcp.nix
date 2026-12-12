@@ -74,11 +74,20 @@ in rec {
     };
   };
 
+  # The browser starts on demand through stdio using an absolute store path,
+  # so GUI-launched agent clients do not depend on their inherited PATH.
+  obscuraMcpServers = pkgs.lib.optionalAttrs (pkgs.stdenv.hostPlatform.system == "aarch64-darwin") {
+    obscura = {
+      command = "${pkgs.callPackage ../pkgs/obscura.nix {}}/bin/obscura";
+      args = ["mcp"];
+    };
+  };
+
   kiroCliJson = json.generate "kiro-cli.json" {
     "chat.defaultModel" = "auto";
   };
 
-  kiroSettingsMcpJson = json.generate "kiro-settings-mcp.json" {
+  kiroSettingsMcpJson = json.generate "kiro-settings-mcp.json" (pkgs.lib.recursiveUpdate {
     mcpServers.linear = {
       type = "http";
       url = linearMcpUrl;
@@ -164,7 +173,7 @@ in rec {
         disabled = true;
       };
     };
-  };
+  } {mcpServers = obscuraMcpServers;});
 
   kiroCliThemeJson = json.generate "kiro-cli-theme.json" {
     responsePreset = "light";

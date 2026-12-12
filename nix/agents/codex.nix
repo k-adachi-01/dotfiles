@@ -33,10 +33,14 @@
           ];
         }
       ];
-      mcp_servers.linear.url = linearMcpUrl;
-      mcp_servers.finance_vault.enabled = false;
-      mcp_servers.aws-sandbox = shared.awsMcpServers.aws-sandbox // {enabled = false;};
-      mcp_servers.aws-app = shared.awsMcpServers.aws-app // {enabled = false;};
+      mcp_servers =
+        {
+          linear.url = linearMcpUrl;
+          finance_vault.enabled = false;
+          aws-sandbox = shared.awsMcpServers.aws-sandbox // {enabled = false;};
+          aws-app = shared.awsMcpServers.aws-app // {enabled = false;};
+        }
+        // shared.obscuraMcpServers;
     };
 
   configEntry = {

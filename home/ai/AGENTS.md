@@ -25,7 +25,9 @@
 
 ## ブラウザ・デスクトップ操作
 
-- Web ページの閲覧・操作・抽出は `agent-browser` を使う。実行前に `agent-browser skills get core` を読み、`agent-browser session id` で自前のセッションを取る。他のブラウザ自動化ライブラリや単なる HTTP fetch で代用しない。
+- 公開ページの閲覧・操作はヘッドレスの `agent-browser --engine obscura` を第一選択にする。実行前に `agent-browser skills get core` を読み、`agent-browser session id` で作った自分のセッション名を毎回指定する。対象サイトが Obscura で動作しなければ専用セッションの `--engine chrome` へ切り替える。
+- ログインが必要なサイトは、最初から `agent-browser --engine chrome` とエージェント専用の `--profile` を使う。初回・再認証だけ、対象 URL と起動について承認を得てから `--headed` で開き、人間がログイン・MFA を完了する。
+- 単発の公開ページ取得・抽出は `obscura fetch`、公開ページを繰り返し操作する定型処理はクライアントから Obscura MCP へ stdio で直接接続してセッションを再利用する。普段は1セッション、バッチは4並列を既定とし、処理量が必要な場合は8並列まで使う。Obscura が使えない環境ではヘッドレスの専用 Chrome セッションを使う。
 - ネイティブなデスクトップアプリ・OS UI（Finder、System Settings、メニューバー、ダイアログ）は `agent-desktop` を使う。実行前に `agent-desktop permissions` を確認し、未許可ならユーザーに許可を依頼して止まる。
 - それぞれの詳細は `agent-browser` / `agent-desktop` skill にある。
 
@@ -33,7 +35,7 @@
 
 同じマシンで人間が作業している。エージェントの都合でフォーカス・カーソル・画面を動かさない。
 
-- Web ページは `agent-browser`（既定は headless。ウィンドウも出ず、フォーカスも動かない）。**ユーザーの Chrome を操作対象にしない（`--cdp` / `--auto-connect` / Chrome 実プロファイル名での接続禁止）。** ログインが必要なサイトは専用プロファイル（`~/.agent-browser/profiles/<name>`、既定 `default`）に一度だけ `--headed` で手動ログイン→`close` で保存し、以降はヘッドレスで `--profile` を明示指定して再利用する（並列ロック競合を避けるため `AGENT_BROWSER_PROFILE` で全体固定しない）。
+- ブラウザは原則ヘッドレス。**ユーザーの Chrome を操作対象にしない（`--cdp` / `--auto-connect` / Chrome 実プロファイル名での接続禁止）。** 手動ログインの完了後は `close` で保存し、以後は `~/.agent-browser/profiles/<name>` の同じ専用プロファイルをヘッドレスで再利用する。同じプロファイルの同時起動を避け、`AGENT_BROWSER_PROFILE` で全体固定しない。プロファイルは Git / Nix の管理外に置く。
 - ユーザーが「このブラウザ（自分の Chrome）でやって」と指示しても、まず agent-browser + 専用プロファイルで代替できないかを確認する。代替できるならそう提案し、`agent-desktop` でのブラウザ操作は最後の手段にする。
 - `agent-desktop` では次を禁止する。
   - `open -a` / `osascript ... activate` / `focus-window` を**リトライループに入れる**こと。前面化しないなら原因を報告して止まる。

@@ -107,7 +107,7 @@
 
   mcpEntry = {
     format = "json";
-    value = mcpValue;
+    value = lib.recursiveUpdate mcpValue {mcpServers = shared.obscuraMcpServers;};
     dest = "$HOME/.cursor/mcp.json";
     label = "cursor-mcp";
   };

@@ -94,7 +94,8 @@
           transport = "http";
         };
       }
-      // shared.awsMcpServers;
+      // shared.awsMcpServers
+      // shared.obscuraMcpServers;
     dest = "$HOME/.config/devin/mcp_config.json";
     label = "devin-mcp";
   };

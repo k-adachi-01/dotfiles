@@ -545,6 +545,9 @@ in
     (llmAgentsPkgs.pi.override {inherit bun;})
     rtkCli
   ]
+  ++ lib.optionals (enableLlmAgents && system == "aarch64-darwin") [
+    (callPackage ./pkgs/obscura.nix {})
+  ]
   ++ lib.optionals enableSourceBuiltTools [
     mise
     playwrightCli

@@ -71,13 +71,12 @@
     label = "agy-settings";
   };
   # Global MCP config shared across Antigravity surfaces (CLI, App, IDE).
-  # Only mcpServers.linear is declared so locally added servers
-  # (e.g. reason-network, gemini-notebook) and per-server toggles survive.
+  # Declare the managed servers while preserving app-owned entries and toggles.
   mcpEntry = {
     format = "json";
-    value.mcpServers.linear = {
-      serverUrl = shared.linearMcpUrl;
-    };
+    value.mcpServers =
+      {linear.serverUrl = shared.linearMcpUrl;}
+      // shared.obscuraMcpServers;
     dest = "$HOME/.gemini/config/mcp_config.json";
     label = "agy-mcp";
   };
