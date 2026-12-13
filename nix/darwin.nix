@@ -58,9 +58,13 @@
 
   home-manager.backupFileExtension = "hm-backup";
 
-  fonts.packages = with pkgs; [
-    plemoljp-nf
-  ];
+  fonts.packages =
+    (with pkgs; [
+      plemoljp-nf
+    ])
+    ++ [
+      (pkgs.callPackage ./pkgs/gen-interface-jp.nix {})
+    ];
 
   environment.systemPackages =
     (with pkgs; [
