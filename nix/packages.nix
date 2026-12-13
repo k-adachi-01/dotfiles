@@ -85,6 +85,8 @@ with pkgs; let
           hash = "sha256-BT47KWhZttjZP5nvl/qc7BxO4XHHKWgQDGSZeMHb04w=";
         };
       });
+  # Legacy llm-agents.nix#grok tracks the 1.0 feed. Unified is the 2.x CLI.
+  grokCli = callPackage ./pkgs/grok-unified.nix {};
   cursorAgent = llmAgentsPkgs.cursor-agent.overrideAttrs (old: {
     postInstall =
       (old.postInstall or "")
@@ -538,7 +540,7 @@ in
     codexCli
     cursorAgent
     dshCli
-    llmAgentsPkgs.grok
+    grokCli
     llmAgentsPkgs.hunk
     llmAgentsPkgs.herdr
     hermesCli
