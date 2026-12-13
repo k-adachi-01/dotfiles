@@ -76,7 +76,7 @@
     format = "json";
     value.mcpServers =
       {linear.serverUrl = shared.linearMcpUrl;}
-      // shared.obscuraMcpServers;
+      // shared.obscuraMcpServers // shared.taskApiServers;
     dest = "$HOME/.gemini/config/mcp_config.json";
     label = "agy-mcp";
   };

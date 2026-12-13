@@ -40,7 +40,7 @@
           aws-sandbox = shared.awsMcpServers.aws-sandbox // {enabled = false;};
           aws-app = shared.awsMcpServers.aws-app // {enabled = false;};
         }
-        // shared.obscuraMcpServers;
+        // shared.obscuraMcpServers // shared.taskApiServers;
     };
 
   configEntry = {

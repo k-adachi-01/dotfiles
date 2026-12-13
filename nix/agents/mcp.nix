@@ -74,6 +74,13 @@ in rec {
     };
   };
 
+  taskApiServers = pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
+    task_api = {
+      command = "${homeDir}/bin/task-api";
+      args = ["mcp"];
+    };
+  };
+
   # The browser starts on demand through stdio using an absolute store path,
   # so GUI-launched agent clients do not depend on their inherited PATH.
   obscuraMcpServers = pkgs.lib.optionalAttrs (pkgs.stdenv.hostPlatform.system == "aarch64-darwin") {
@@ -173,7 +180,7 @@ in rec {
         disabled = true;
       };
     };
-  } {mcpServers = obscuraMcpServers;});
+  } {mcpServers = obscuraMcpServers // taskApiServers;});
 
   kiroCliThemeJson = json.generate "kiro-cli-theme.json" {
     responsePreset = "light";

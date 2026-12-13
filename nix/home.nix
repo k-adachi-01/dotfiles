@@ -76,6 +76,9 @@ in {
         # "Error installing file './.zprofile' outside $HOME". Disable the
         # generated copy; home/zprofile sources session vars via profile paths.
         "./.zprofile".enable = lib.mkForce false;
+        "bin/task-api".source = pkgs.writeShellScript "task-api" ''
+          exec "$HOME/.local/share/varlock-task/current/task-api" "$@"
+        '';
         "bin/nix-store-repair".source = mkLink "home/bin/nix-store-repair.sh";
         "bin/agent-task-finish-guard".source = mkLink "home/bin/agent-task-finish-guard.sh";
       }
