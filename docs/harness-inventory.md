@@ -46,7 +46,7 @@ Linear: [K-210](https://linear.app/k-adachi-01/issue/K-210/)
 | `drawio/SKILL.md` | 全 agent | global | Skill | conditional | 185 行 |
 | `natural-japanese/SKILL.md` | 全 agent | global | Skill | conditional | 138 行 |
 | `wezterm-config-sync/SKILL.md` | 全 agent | global | Skill | conditional | 65 行 |
-| `bws-secrets/SKILL.md` | 全 agent | global | Skill | conditional | 55 行 |
+| `bws-secrets/SKILL.md` | 全 agent | global | Skill | conditional | macOS |
 | `best-practices/SKILL.md` | 全 agent | global | Skill | conditional | 51 行 |
 | `grilling/SKILL.md` | 全 agent | global | Skill | conditional | 28 行 |
 | `grill-me/SKILL.md` | 全 agent | global | Skill（`disable-model-invocation: true` のエイリアス）| explicit | 7 行 |
@@ -174,7 +174,7 @@ Linear: [K-210](https://linear.app/k-adachi-01/issue/K-210/)
 | S-007 | `natural-japanese` | 日本語執筆 workflow: quick/full モード、lint+レビュー工程、doctype references |
 | S-008 | `drawio` | drawio XML 生成 → export → open の手順、CLI 検出 |
 | S-009 | `wezterm-config-sync` | WezTerm の編集対象決定表（Nix source vs mirror）、sudo rebuild |
-| S-010 | `bws-secrets` | Keychain→BWS 認証、出力フィルタ必須、read-only scope |
+| S-010 | `bws-secrets` | task_api MCP / task-api CLI の許可済み操作に限定。Keychain・BWS の直接取得禁止 |
 | S-011 | `best-practices` | claude-code-best-practice を pull → 参照しながらレビュー（everything-claude-code は使わない）|
 | S-012 | `grilling`/`grill-me` | 設計ツリー frontier 式インタビュー（grill-me は 7 行のエイリアス）|
 
@@ -209,7 +209,7 @@ git history / docs / 実験データから分類。
 | S-003 | **Workflow guidance** | skill 作成・eval の方法論 |
 | S-004, S-005, S-008, S-009 | **Project knowledge / tool usage** | 各ツールの正しい使い方（docs で代替可能な部分もあるが conditional load で安い）|
 | S-006, S-007 | **Quality improvement** | 日本語品質のドメイン知識（agent 標準を超える品質狙い）|
-| S-010 | **Project knowledge + safety** | Keychain 名・フィルタ必須は環境固有 |
+| S-010 | **Project knowledge + safety** | 許可操作と実行経路は環境固有。拒否時は停止 |
 | S-011 | **Workflow guidance** | 参照 repo の使い方 |
 | S-012 | **Quality improvement** | インタビュー手法 |
 | `~/agent-skills` の CHECKPOINT/Failure modes/Do not 定型 | **Quality improvement（一括自動付与）** | PR #1 `auto-optimize` で機械的に追加。`skill-creator` への適用は一度 revert 済み（`fe1164b`）→ 画一的追加が常に有効とは限らない実績あり |
@@ -315,7 +315,7 @@ G-014 / D-011 / S-002 Completion 節。
 
 ### B-13: シークレットをコミット・露出しない
 
-D-002 / D-010 / G-013 / S-010（bws の出力フィルタ）。
+D-002 / D-010 / G-013 / S-010（BWS の実値をエージェントに渡さない）。
 
 ### B-14: cdk-starter repo の構造・技術スタック
 

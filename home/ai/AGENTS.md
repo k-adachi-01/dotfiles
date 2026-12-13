@@ -15,6 +15,13 @@
 - この dotfiles repo は NixOS ではユーザー環境のみを `.#homeConfigurations."adachi@nixos"` で管理する。boot/hardware/networking/desktop services/firewall/user account 以外は dotfiles の Home Manager 側へ置き、二重管理しない。
 - 更新は `sudo nixos-rebuild switch --flake /etc/nixos#nixos`（検証は `build`、一時適用は `test`）。`nix-channel` や `nixos-rebuild --upgrade` は使わない。
 
+## エージェントの認証情報管理
+
+- 自然言語で依頼された操作にもこのルールを適用する。サービス専用の連携や OAuth があればその権限内で使う。モデルのログインや `cdx-gemini` / `cdx-deepseek` の認証をタスク用に流用しない。
+- macOS で Bitwarden Secrets Manager（BWS）管理の API を使うときは `bws-secrets` スキルを参照し、`task_api` MCP または `"$HOME/bin/task-api" list` で許可済みの操作を確認する。依頼の範囲内で実行し、課金や外部送信の承認が不明なら先に確認する。CLI の引数データは JSON を標準入力から `--stdin` で渡す。
+- Keychain と BWS の参照は信頼された実行経路に任せる。エージェントによる直接取得・一覧取得、環境変数の一括表示、キーやトークンの貼り付け依頼、チャット・ログ・ファイルへの実値の出力、プロキシセッションの持ち出しは禁止。
+- 未登録・拒否・認証失敗時はその操作を止め、操作名と秘密を除いたエラー、必要な対応だけを伝える。直接取得への切り替え、TLS 検証やサンドボックスの解除は禁止。BWS への追加だけでは利用を許可しない。新規操作は宛先・メソッド・パス・入出力を確認し、承認とダミー検証を経て管理者が UUID と許可設定を登録する。
+
 ## パッケージマネージャー・ツールチェーン
 
 - **Python**: `uv` を使う。`pip` / `pip3` / `python -m pip` は使わない。仮想環境は `uv venv` で作る。
