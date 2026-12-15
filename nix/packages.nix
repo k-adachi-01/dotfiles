@@ -564,4 +564,15 @@ in
     # the FOD there and pick the hash per system.
     cfCli
     macismCliOnly
+    (stdenvNoCC.mkDerivation rec {
+      pname = "sakanacode";
+      version = "0.2.1";
+      src = fetchurl {
+        url = "https://dl.code.sakana.ai/cli/v1/darwin-aarch64/${version}/sakana.tar.gz";
+        hash = "sha256-dAdnGSK+/UIePo6FBvjriOnmn6k8TGiJoGoZ3pf8WfM=";
+      };
+      sourceRoot = ".";
+      dontFixup = true;
+      installPhase = "install -Dm755 sakana $out/bin/sakana";
+    })
   ]
