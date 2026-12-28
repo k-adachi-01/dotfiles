@@ -34,6 +34,7 @@ in {
     ./devin.nix
     ./agy.nix
     ./pi.nix
+    ./freefall.nix
   ];
 
   config = lib.mkMerge [
