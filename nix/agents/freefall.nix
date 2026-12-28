@@ -11,10 +11,10 @@
     label = "freefall-config";
   };
 in {
-  dotfilesAgents.classAMerges = lib.mkIf pkgs.stdenv.isDarwin [
+  dotfilesAgents.classAMerges = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin [
     (agentsLib.mkDiffCommand configEntry)
   ];
-  home.activation.mergeFreefallConfig = lib.mkIf pkgs.stdenv.isDarwin (lib.hm.dag.entryAfter ["writeBoundary"] (
+  home.activation.mergeFreefallConfig = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin (lib.hm.dag.entryAfter ["writeBoundary"] (
     agentsLib.mkMergeActivation (configEntry // {backupDir = "$HOME/.config/freefall/backups";})
   ));
 }
