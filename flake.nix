@@ -19,7 +19,7 @@
     nixpkgs-devin.url = "github:NixOS/nixpkgs/5f239bb3ce14be4f7c8e91962348df827900a7fe";
     # Reuse the installed build toolchain for targeted security rebuilds.
     nixpkgs-build.url = "github:NixOS/nixpkgs/39ad350a0602fa0a58a544344e3e9187526ea45c";
-    nix-darwin.url = "github:nix-darwin/nix-darwin/master";
+    nix-darwin.url = "github:nix-darwin/nix-darwin/nix-darwin-26.11";
     nix-darwin.inputs.nixpkgs.follows = "nixpkgs";
     home-manager.url = "github:nix-community/home-manager/master";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
