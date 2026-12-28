@@ -2,6 +2,8 @@
 
 Personal macOS/NixOS/WSL development environment managed with Nix.
 
+[AI コーディング向けの macOS 設定と掃除手順](home/macos-ai/README.md)
+
 This repository used to be a chezmoi source tree. The target state is now:
 
 - `nix-darwin` manages macOS system settings.

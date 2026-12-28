@@ -14,6 +14,7 @@
   mkLink = path: config.lib.file.mkOutOfStoreSymlink "${dotfilesRepo}/${path}";
 
   settingsValue = {
+    cleanupPeriodDays = 7;
     env = {
       PNPM_HOME = pnpmHome;
       CLAUDE_CODE_USE_BEDROCK = "1";
