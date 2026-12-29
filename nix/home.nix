@@ -57,7 +57,6 @@ in {
     packages = lib.optionals (!isDarwin) sharedPackages;
     file =
       {
-        ".config/herdr/config.toml".source = ../home/herdr/config.toml;
         ".config/ghostty/config.ghostty".source = ../home/ghostty/config.ghostty;
         ".inputrc".source = ../home/inputrc;
         ".wezterm.lua".source =
@@ -174,12 +173,9 @@ in {
     syntaxHighlighting.enable = true;
     shellAliases =
       {
-        ca = "claude --enable-auto-mode";
-        cc = "claude --permission-mode acceptEdits";
         cdx = "codex --sandbox workspace-write --ask-for-approval on-request";
         cdx-bedrock = "codex --profile bedrock --sandbox workspace-write --ask-for-approval on-request";
         # cdx-gemini / cdx-deepseek use the private Varlock Gateway launcher (see initContent).
-        csr = "cursor-agent";
         la = "ls -A";
         ll = "ls -alF";
       }

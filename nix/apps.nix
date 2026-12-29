@@ -13,25 +13,19 @@
     brews = [
       "vercel"
     ];
-    taps = ["stablyai/orca"];
     casks = [
       "amazon-workspaces"
       "bitwarden"
       "codex-app"
       "cursor"
-      "deepseek-harness"
       "devin-desktop"
       "figma"
       "ghostty"
       "google-chrome"
       "google-gemini"
-      "grok-bot"
-      "herdr-app"
-      "kiro"
       "linear"
       "logi-options+"
       "obsidian"
-      "stablyai/orca/orca"
       "orbstack"
       "raycast"
       "slack"

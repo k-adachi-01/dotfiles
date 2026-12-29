@@ -28,13 +28,11 @@ in {
 
   imports = [
     ./codex.nix
-    ./claude.nix
     ./cursor.nix
     ./kiro.nix
     ./devin.nix
     ./agy.nix
     ./pi.nix
-    ./freefall.nix
   ];
 
   config = lib.mkMerge [
@@ -104,7 +102,7 @@ in {
               sudo darwin-rebuild switch --flake "$dotfiles_dir#macbook"
 
               echo "==> verifying activated skill paths"
-              for target in "$HOME/.claude/skills" "$HOME/.cursor/skills" "$HOME/.agents/skills"; do
+              for target in "$HOME/.cursor/skills" "$HOME/.agents/skills"; do
                 if [ -e "$target" ]; then
                   echo "$target -> $(readlink -f "$target" 2>/dev/null || echo "(not a symlink)")"
                 fi
@@ -126,7 +124,6 @@ in {
       home.activation.migrateLegacyAgentSkills = lib.hm.dag.entryBetween ["agent-skills"] ["writeBoundary"] ''
         ${pkgs.python3}/bin/python ${./migrate-legacy-skills.py} \
           "$HOME/.agents/skills" \
-          "$HOME/.claude/skills" \
           "$HOME/.cursor/skills" \
           "$HOME/.gemini/config/skills"
       '';
@@ -153,7 +150,6 @@ in {
         # Devin CLI discovers this shared user catalog natively; no separate
         # Devin mirror or tool-specific synchronization is needed.
         targets.agents.enable = true;
-        targets.claude.enable = true;
         targets.codex.enable = false;
         targets.cursor.enable = true;
         # Antigravity (App / CLI / IDE / ACP) shares global skills from

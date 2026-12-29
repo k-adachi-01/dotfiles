@@ -26,65 +26,6 @@ with pkgs; let
       hash = "sha256-ghreYhTRO+M7cmbEFOozbyyX833LKvBHdXhmTycHALk=";
     };
   });
-  # DSH's native loader inspects V8 machine code. Nix-built Node on Apple
-  # Silicon fails with Unsupported/no-getter; reuse the official binary
-  # pinned in security-overlay.nix and fail eval if it ever reverts to a
-  # source build.
-  dshNode = assert lib.assertMsg
-  (lib.elem lib.sourceTypes.binaryNativeCode (nodejs-slim_24.meta.sourceProvenance or []))
-  "dsh on aarch64-darwin requires the official Node binary, not Nix-built nodejs-slim_24"; nodejs-slim_24;
-  cursorNode =
-    if system == "aarch64-darwin"
-    then
-      stdenvNoCC.mkDerivation {
-        pname = "cursor-node";
-        version = "26.12.1";
-        src = fetchurl {
-          url = "https://nodejs.org/dist/v26.12.1/node-v26.12.1-darwin-arm64.tar.gz";
-          hash = "sha256-GQHVOZEsAq+hDRzBJpQ6iFWn7t6+gwEZRjRw215sWeg=";
-        };
-        dontConfigure = true;
-        dontBuild = true;
-        dontFixup = true;
-        installPhase = ''
-          runHook preInstall
-          mkdir -p $out/bin $out/share/licenses/node
-          cp bin/node $out/bin/node
-          cp LICENSE $out/share/licenses/node/
-          runHook postInstall
-        '';
-        meta = {
-          license = lib.licenses.mit;
-          platforms = ["aarch64-darwin"];
-          sourceProvenance = [lib.sourceTypes.binaryNativeCode];
-        };
-      }
-    else
-      nodejs-slim_26.overrideAttrs (_: {
-        version = "26.12.1";
-        src = fetchurl {
-          url = "https://nodejs.org/dist/v26.12.1/node-v26.12.1.tar.xz";
-          hash = "sha256-BT47KWhZttjZP5nvl/qc7BxO4XHHKWgQDGSZeMHb04w=";
-        };
-      });
-  # Legacy llm-agents.nix#grok tracks the 1.0 feed. Unified is the 2.x CLI.
-  grokCli = callPackage ./pkgs/grok-unified.nix {};
-  cursorAgent = llmAgentsPkgs.cursor-agent.overrideAttrs (old: {
-    postInstall =
-      (old.postInstall or "")
-      + ''
-        rm "$out/share/cursor-agent/node"
-        ln -s ${cursorNode}/bin/node "$out/share/cursor-agent/node"
-      '';
-  });
-  dshCli =
-    if system == "aarch64-darwin"
-    then
-      writeShellScriptBin "dsh" ''
-        exec ${dshNode}/bin/node --expose-internals \
-          ${llmAgentsPkgs.dsh}/lib/node_modules/@deepseek-ai/dsh/lib/bin.js "$@"
-      ''
-    else llmAgentsPkgs.dsh.override {nodejs = nodejs_24;};
   # The source-built package lacks the manifest/helpers required by the
   # default daemon startup since 0.157. Keep the official macOS bundle intact.
   codexCli =
@@ -189,56 +130,6 @@ with pkgs; let
       platforms = ["aarch64-darwin" "x86_64-darwin" "aarch64-linux" "x86_64-linux"];
     };
   };
-  # Cursor Origin CLI (https://cursor.com/docs/origin/cli). Pin the public
-  # stable artifact; `origin update` writes ~/.local/bin/origin and would
-  # shadow this derivation. Bump version + hashes from the URLs baked into
-  # https://downloads.cursor.com/origin/install.sh. Auth/config under
-  # ~/.config/origin-cli/ stays unmanaged.
-  originCli = stdenvNoCC.mkDerivation rec {
-    pname = "origin-cli";
-    version = "2026.10.20-17-18-04-26f4948";
-
-    src = fetchurl (
-      if system == "aarch64-darwin"
-      then {
-        url = "https://downloads.cursor.com/co/${version}/darwin-arm64/co.tar.gz";
-        hash = "sha256-rM8swywT0vNFRgf+5SZO+AkaPY9EOjM3JtGP6bc9qHg=";
-      }
-      else if system == "x86_64-darwin"
-      then {
-        url = "https://downloads.cursor.com/co/${version}/darwin-x64/co.tar.gz";
-        hash = "sha256-xEO8DZDDXt1GrDcRYUoT7gUOXx8sgOGySsFBGKAR8gs=";
-      }
-      else if system == "aarch64-linux"
-      then {
-        url = "https://downloads.cursor.com/co/${version}/linux-arm64/co.tar.gz";
-        hash = "sha256-AX/MbbuNjcv2WDY4f4888L18pLR6M/F9P6tgYph4o+0=";
-      }
-      else if system == "x86_64-linux"
-      then {
-        url = "https://downloads.cursor.com/co/${version}/linux-x64/co.tar.gz";
-        hash = "sha256-XfO2BZunlXB/4okjmDEt2KhH99U8cUgp/4F1rAWPw2c=";
-      }
-      else throw "origin-cli is unsupported on ${system}"
-    );
-
-    sourceRoot = ".";
-    dontStrip = true;
-
-    installPhase = ''
-      runHook preInstall
-      install -Dm755 origin "$out/bin/origin"
-      runHook postInstall
-    '';
-
-    meta = {
-      description = "Cursor Origin CLI";
-      homepage = "https://cursor.com/docs/origin/cli";
-      license = lib.licenses.unfree;
-      mainProgram = "origin";
-      platforms = ["aarch64-darwin" "x86_64-darwin" "aarch64-linux" "x86_64-linux"];
-    };
-  };
   # Cloudflare's unified CLI (technical preview,
   # https://blog.cloudflare.com/cf-cli-local-explorer/). Not yet in nixpkgs,
   # so wrap the published npm tarball. The tarball ships a prebuilt dist/
@@ -340,51 +231,9 @@ with pkgs; let
         rm -rf "$out/Applications"
       '';
   });
-  # Grok Bot desktop app (https://x.ai/bot). Not in nixpkgs, so wrap the
-  # official AppImage; on macOS the Homebrew cask in nix/apps.nix installs
-  # it instead. Bump: query
-  # https://api2.cursor.sh/updates/api/update/linux-<x64|arm64>/sand/0.0.0/stable
-  # for the new version, artifact URL, and sha256hash.
-  grokBot = let
-    pname = "grok-bot";
-    version = "0.70.2";
-    src = fetchurl (
-      if system == "x86_64-linux"
-      then {
-        url = "https://downloads.cursor.com/grokbot/stable/52da656f56d317510ca65ad6af3d69a2cde461e0/linux/x64/Grok_Bot_${version}.AppImage";
-        hash = "sha256-Y/7sjAuZdsslKJsTpchZjNuIK6nvLSks6ZDMQntGouA=";
-      }
-      else if system == "aarch64-linux"
-      then {
-        url = "https://downloads.cursor.com/grokbot/stable/52da656f56d317510ca65ad6af3d69a2cde461e0/linux/arm64/Grok_Bot_${version}.AppImage";
-        hash = "sha256-WUHHFYqBgU9I1ahXzL7P3ZTdnK4g/GsB/coOkEFKIHA=";
-      }
-      else throw "grok-bot is unsupported on ${system}"
-    );
-    appimageContents = appimageTools.extract {inherit pname version src;};
-  in
-    appimageTools.wrapType2 {
-      inherit pname version src;
-
-      extraInstallCommands = ''
-        install -Dm444 ${appimageContents}/grok-bot.desktop -t $out/share/applications
-        substituteInPlace $out/share/applications/grok-bot.desktop \
-          --replace-fail 'Exec=AppRun' 'Exec=grok-bot'
-        cp -r ${appimageContents}/usr/share/icons $out/share/icons
-      '';
-
-      meta = {
-        description = "AI teammates that work across your apps and tools";
-        homepage = "https://x.ai/bot";
-        license = lib.licenses.unfree;
-        mainProgram = "grok-bot";
-        platforms = ["x86_64-linux" "aarch64-linux"];
-      };
-    };
 in
   [
     awscli2
-    (callPackage ./pkgs/herdr-core.nix {})
     alejandra
     antigravity-cli
     bws
@@ -400,7 +249,6 @@ in
     jq
     just
     nodejs_24
-    originCli
     openssl
     pkg-config
     pnpm
@@ -418,19 +266,13 @@ in
     zstd
   ]
   ++ lib.optionals (!isDarwin) [
-    grokBot
     kiro-cli
     obsidian
     slack
   ]
   ++ lib.optionals enableLlmAgents [
     agentBrowser
-    llmAgentsPkgs.claude-code
     codexCli
-    cursorAgent
-    dshCli
-    grokCli
-    llmAgentsPkgs.herdr
     llmAgentsPkgs.opencode
     (llmAgentsPkgs.pi.override {inherit bun;})
   ]
