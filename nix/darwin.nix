@@ -149,4 +149,28 @@
 
   # AC/battery profiles differ (pmset -g custom); only declare the stable toggle.
   power.sleep.allowSleepByPowerButton = true;
+
+  # Determinate Nix manages /etc/nix/nix.conf (nix.enable = false), so
+  # nix.gc.automatic is unavailable. Prune system generations older than
+  # 14 days weekly while keeping recent rollback targets.
+  launchd.daemons.nix-gc = {
+    serviceConfig = {
+      ProgramArguments = [
+        "/nix/var/nix/profiles/default/bin/nix-collect-garbage"
+        "--delete-older-than"
+        "14d"
+      ];
+      StartCalendarInterval = [
+        {
+          Weekday = 0;
+          Hour = 10;
+          Minute = 0;
+        }
+      ];
+      LowPriorityBackgroundIO = true;
+      Nice = 10;
+      StandardOutPath = "/var/log/nix-gc.out.log";
+      StandardErrorPath = "/var/log/nix-gc.err.log";
+    };
+  };
 }

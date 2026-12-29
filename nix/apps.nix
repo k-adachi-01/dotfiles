@@ -16,7 +16,7 @@
     casks = [
       "amazon-workspaces"
       "bitwarden"
-      "codex-app"
+      "chatgpt"
       "cursor"
       "devin-desktop"
       "figma"

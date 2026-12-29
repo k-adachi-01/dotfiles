@@ -38,4 +38,29 @@ in
         StandardErrorPath = "${homeDir}/Library/Logs/rustxng.err.log";
       };
     };
+
+    # Weekly user-level cache pruning (uv, pnpm, Homebrew, user Nix profile,
+    # and stale app updater leftovers). Staggered 15 minutes after root nix-gc.
+    launchd.agents."com.adachi.cache-cleanup" = {
+      enable = true;
+      config = {
+        ProgramArguments = ["${homeDir}/.config/cache-cleanup/cache-cleanup.sh"];
+        StartCalendarInterval = [
+          {
+            Weekday = 0;
+            Hour = 10;
+            Minute = 15;
+          }
+        ];
+        LowPriorityBackgroundIO = true;
+        Nice = 10;
+        StandardOutPath = "${homeDir}/Library/Logs/cache-cleanup.out.log";
+        StandardErrorPath = "${homeDir}/Library/Logs/cache-cleanup.err.log";
+      };
+    };
+
+    home.file.".config/cache-cleanup/cache-cleanup.sh" = {
+      source = ../home/launchd/cache-cleanup/cache-cleanup.sh;
+      executable = true;
+    };
   }
