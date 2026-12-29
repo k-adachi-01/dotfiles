@@ -30,6 +30,16 @@
 - **ツールバージョン**: project-local `flake.nix` + `nix develop` を優先する。既存の `.mise.toml` は Nix devShell 移行までの暫定互換として扱い、mise を新しい長期運用の前提にしない。
 - **GitHub Actions**: `pnpm install --frozen-lockfile` と `pnpm exec` / `pnpm run` を使う。
 
+## リポジトリ・作業ディレクトリの運用
+
+- **置き場所の分離**:
+  - `~/src/<name>`: 常駐・継続運用するリポジトリ専用（`YYMMDD_` プレフィックスは付けない）。
+  - `~/scratch/YYMMDD_<name>`: 単発検証・PoC・ハンズオン・Issue 単位の kickoff 用。完了後にローカル削除する前提で扱う。
+  - `/tmp/`: 横断監査や調査用の一時クローン先。成果物レポートだけを該当リポジトリや Obsidian に残す。
+- **完了時の後片付け**:
+  - 単発検証・PoC は完了時に不要な生成物・キャッシュを含めず Private リポジトリへコミット・push し、URL を Linear や Obsidian に記録して、ローカルをいつでも削除できる状態にして終える。
+  - Git worktree は T3 Code 管理（`~/.t3/worktrees` 等）を基本とし、手動で `~/src/` 直下に増やさない。手動作成した worktree はマージ・検証終了時に `git worktree remove` で削除する。
+
 ## ブラウザ・デスクトップ操作
 
 - 公開ページの閲覧・操作はヘッドレスの `agent-browser --engine obscura` を第一選択にする。実行前に `agent-browser skills get core` を読み、`agent-browser session id` で作った自分のセッション名を毎回指定する。対象サイトが Obscura で動作しなければ専用セッションの `--engine chrome` へ切り替える。

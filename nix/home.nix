@@ -133,6 +133,22 @@ in {
 
   programs.git = {
     enable = true;
+    ignores = [
+      ".DS_Store"
+      "*.swp"
+      "*.swo"
+      ".direnv/"
+      ".pnpm-store/"
+      ".playwright-cli/"
+      ".playwright-mcp/"
+      ".next/"
+      "cdk.out/"
+      "*.tsbuildinfo"
+      "__pycache__/"
+      ".pytest_cache/"
+      ".ruff_cache/"
+      ".mypy_cache/"
+    ];
     settings = {
       user = {
         name = "k-adachi-01";
