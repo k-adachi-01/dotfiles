@@ -6,41 +6,6 @@
     config.allowUnfree = true;
   };
 in {
-  # The channel's mise still embeds pre-incident Rust TLS dependencies.
-  # Use the fixed official macOS release until nixpkgs catches up.
-  mise =
-    if final.stdenv.hostPlatform.isDarwin && final.stdenv.hostPlatform.isAarch64
-    then
-      final.stdenvNoCC.mkDerivation {
-        pname = "mise";
-        version = "2026.10.17";
-        src = final.fetchurl {
-          url = "https://github.com/jdx/mise/releases/download/v2026.10.17/mise-v2026.10.17-macos-arm64.tar.gz";
-          hash = "sha256-18UMFoNSSnZCYJhszJxBwN5eH81JFxS1ZAtle3Z4GvY=";
-        };
-        nativeBuildInputs = [final.installShellFiles];
-        dontConfigure = true;
-        dontBuild = true;
-        dontFixup = true;
-        installPhase = ''
-          runHook preInstall
-          install -Dm755 bin/mise "$out/bin/mise"
-          installManPage man/man1/mise.1
-          "$out/bin/mise" completion bash > mise.bash
-          "$out/bin/mise" completion fish > mise.fish
-          "$out/bin/mise" completion zsh > _mise
-          installShellCompletion --bash mise.bash --fish mise.fish --zsh _mise
-          mkdir -p "$out/lib/mise"
-          touch "$out/lib/mise/.disable-self-update"
-          runHook postInstall
-        '';
-        doInstallCheck = true;
-        installCheckPhase = ''
-          "$out/bin/mise" --version | grep -F 2026.10.17
-        '';
-        meta = prev.mise.meta // {sourceProvenance = [final.lib.sourceTypes.binaryNativeCode];};
-      }
-    else prev.mise;
   nodejs-slim_24 =
     if final.stdenv.hostPlatform.isDarwin
     then

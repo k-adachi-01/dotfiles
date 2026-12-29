@@ -11,9 +11,6 @@ its effective CA bundle, and statically linked dependencies in scope together.
 - `nix/security-overlay.nix` supplies releases not yet in the pinned nixpkgs:
   Node 24.22.1, rustup 1.29.2 and the tested Bun canary.
   Remove each override once the upstream package contains the same fix.
-- On Apple Silicon, mise uses the checksum-pinned official 2026.10.17 release,
-  which includes the CA fix. The older channel package embeds pre-fix Rust
-  TLS dependencies. Its man page and shell completions are retained.
 - Darwin Node uses the official binary with a pinned checksum. The Linux
   variant retains the nixpkgs source build. The separate build-toolchain input
   avoids rebuilding the Rust compiler for the targeted BWS/rustup/pnpm builds;
@@ -50,8 +47,6 @@ its effective CA bundle, and statically linked dependencies in scope together.
 - agent-browser has its own Cargo.lock backport to webpki 0.103.16 and
   webpki-roots 1.0.10. Its browser engine and native HTTP client have separate
   certificate verification paths.
-- Tealdeer and RTK also receive minimal Cargo.lock backports to those versions.
-  A package-source update alone does not refresh a statically linked verifier.
 - Cursor Agent bundles Node 26 separately. Replace that executable with the
   checksum-pinned official Node 26.12.1 and verify both CLI startup and its
   native SQLite addon. Updating the PATH's Node does not replace this copy.
@@ -61,11 +56,10 @@ its effective CA bundle, and statically linked dependencies in scope together.
   This compatibility override does not replace the updated Python CA bundle.
 - Herdr's build uses Zig 0.16, as required by its vendored libghostty-vt.
   Selecting the default Zig 0.17 fails before Herdr can be built.
-- Hermes uses the fixed Node runtime. Its prompt-toolkit and Markdown metadata
-  pins are relaxed for the patch releases in nixpkgs; upstream's import,
-  wrapper, subprocess and CLI install checks remain enabled.
-- DSH has a separate official Node binary because its loader inspects V8 code.
-  Update its version and source hash independently of `nodejs_24`.
+- DSH requires an official Node binary on Apple Silicon because its loader
+  inspects V8 code. It reuses the checksum-pinned `nodejs-slim_24` override from
+  `nix/security-overlay.nix` with an eval-time assertion so removing that
+  override cannot silently regress to a Nix source build.
 - CF sets Miniflare's supported `MINIFLARE_WORKERD_PATH` override
   to the pinned workerd 1.20261021.1 binary. Its dependency update includes
   rustls-webpki 0.103.16. Its original lockfile may still list an older
@@ -125,7 +119,6 @@ Track the vendor release separately and test its actual network stack.
 - [Node 24.22.1](https://github.com/nodejs/node/releases/tag/v24.22.1)
 - [Node 26.12.1](https://github.com/nodejs/node/releases/tag/v26.12.1)
 - [rustup update](https://github.com/NixOS/nixpkgs/pull/576835)
-- [mise 2026.10.17](https://github.com/jdx/mise/releases/tag/v2026.10.17)
 - [AWS MCP proxy dependencies](https://github.com/aws/mcp-proxy-for-aws/blob/main/pyproject.toml)
 - [rustls-webpki SPKI rejection](https://github.com/rustls/webpki/releases/tag/v/0.103.16)
 - [Rust root-bundle update](https://github.com/rustls/webpki-roots/releases/tag/v/1.0.10)

@@ -24,13 +24,6 @@
           linearMcpUrl
         ];
       };
-      playwright = {
-        command = shared.pnpmMcpCommand;
-        args = [
-          "dlx"
-          "@playwright/mcp@latest"
-        ];
-      };
       "awslabs.aws-documentation-mcp-server" = {
         command = shared.uvxCommand;
         args = shared.uvxTlsArgs ++ ["awslabs.aws-documentation-mcp-server@latest"];

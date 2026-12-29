@@ -42,7 +42,7 @@ nix build '.#darwinConfigurations.macbook.system' --no-link
 | `nix/darwin.nix` | macOS system defaults, fonts, system packages | nix-darwin モジュール |
 | `nix/apps.nix` | Homebrew casks/brews（GUI アプリはここ。Zed / WezTerm 含む） | nix-homebrew |
 | `nix/packages.nix` | macOS/NixOS 共有の user-level CLI 一式（`.app` bundle を持つパッケージは除外） | macOS system packages / NixOS home-manager packages |
-| `nix/home.nix` | shell/git/direnv/fzf/tmux | home-manager ネイティブ |
+| `nix/home.nix` | shell/git/direnv/fzf | home-manager ネイティブ |
 | `nix/nixvim.nix` | Neovim 全設定 | nixvim（Neovim の唯一のソース。`home/config/nvim/` のような別ツリーを作らない） |
 | `nix/editors.nix` | VS Code/Cursor/Antigravity/Antigravity IDE の `settings.json`（クラスA merge、`nix/agents/lib.nix` を共用） / `keybindings.json`（home.file symlink、配列トップレベルのため merge 非対応） | 詳細は [`docs/management-policy.md`](docs/management-policy.md) |
 | `nix/agents/*` | Claude/Codex/Cursor/Kiro/Devin の user-level 設定、MCP 定義 | 詳細は [`docs/management-policy.md`](docs/management-policy.md) |

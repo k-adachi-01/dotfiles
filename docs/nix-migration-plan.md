@@ -553,7 +553,7 @@ test ! -f ~/.mise.toml && echo 'OK'
 | 5.1 LaunchAgents 分類 | 完了 | 2026-07-04 | 監査済み。vendor は触らない |
 | 5.2 ユーザー job | 完了 | PR #5 | `screenshot-copy` launchd |
 | 6.x project flakes | 未着手 | | |
-| 6.3 mise 削除 | 未着手 | | |
+| 6.3 mise 削除 | 完了 | 2026-12-29 | `nix/packages.nix`・`nix/home.nix`・`home/mise.toml`・`nix/security-overlay.nix` から削除 |
 
 ---
 

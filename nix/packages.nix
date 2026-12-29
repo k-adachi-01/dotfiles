@@ -3,7 +3,6 @@
   inputs,
   system,
   enableLlmAgents ? pkgs.stdenv.isDarwin,
-  enableSourceBuiltTools ? pkgs.stdenv.isDarwin,
 }:
 with pkgs; let
   inherit (stdenv) isDarwin;
@@ -11,11 +10,6 @@ with pkgs; let
   # Miniflare explicitly supports this runtime-path override. Keep its
   # verifier current even when a CLI pins an older Miniflare/workerd pair.
   workerdSecurity = callPackage ./pkgs/workerd-security.nix {};
-  hermesCli = (llmAgentsPkgs.hermes-agent.override {nodejs = nodejs_24;}).overridePythonAttrs (old: {
-    # Upstream's exact pins lag these patch releases; retain its import,
-    # wrapper, subprocess and CLI checks when relaxing the metadata.
-    pythonRelaxDeps = (old.pythonRelaxDeps or []) ++ ["prompt_toolkit" "prompt-toolkit" "markdown"];
-  });
   # Local search backend for Pi (K-373): SearXNG-compatible, loopback only.
   rustxng = callPackage ./pkgs/rustxng.nix {};
   securityRustPlatform =
@@ -30,14 +24,6 @@ with pkgs; let
       sourceRoot = "source/cli";
       name = "agent-browser-${attrs.version}";
       hash = "sha256-ghreYhTRO+M7cmbEFOozbyyX833LKvBHdXhmTycHALk=";
-    };
-  });
-  rtkCli = (llmAgentsPkgs.rtk.override {rustPlatform = securityRustPlatform;}).overrideAttrs (attrs: old: {
-    patches = (old.patches or []) ++ [./pkgs/rtk/tls-dependencies.patch];
-    cargoDeps = securityRustPlatform.fetchCargoVendor {
-      inherit (attrs) src patches;
-      name = "rtk-${attrs.version}";
-      hash = "sha256-7K3KXakanei3+ersbSeI6P361MdndFKnb12q5qZXO0Y=";
     };
   });
   # DSH's native loader inspects V8 machine code. Nix-built Node on Apple
@@ -151,29 +137,6 @@ with pkgs; let
           };
       }
     else llmAgentsPkgs.codex;
-  playwrightCli = buildNpmPackage rec {
-    pname = "playwright-cli";
-    version = "0.1.22";
-
-    src = fetchFromGitHub {
-      owner = "microsoft";
-      repo = "playwright-cli";
-      rev = "v0.1.22";
-      hash = "sha256-80xzHvf7BHGvoKvMdkGeNUsUrpZrpw5eryuQM8NKT/E=";
-    };
-
-    npmDepsHash = "sha256-mGD7a/v1cx/xPGZo8nN3WA40mYGgF/KzMKiGbvUeX4E=";
-    dontNpmBuild = true;
-    npmFlags = ["--ignore-scripts"];
-    PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD = "1";
-
-    meta = {
-      description = "CLI for common Playwright actions";
-      homepage = "https://github.com/microsoft/playwright-cli";
-      license = lib.licenses.asl20;
-      mainProgram = "playwright-cli";
-    };
-  };
   devinPkgs = import inputs.nixpkgs-devin {
     inherit system;
     config.allowUnfree = true;
@@ -274,41 +237,6 @@ with pkgs; let
       license = lib.licenses.unfree;
       mainProgram = "origin";
       platforms = ["aarch64-darwin" "x86_64-darwin" "aarch64-linux" "x86_64-linux"];
-    };
-  };
-  slackCli = stdenvNoCC.mkDerivation rec {
-    pname = "slack-cli";
-    version = "4.9.0";
-
-    src = fetchurl (
-      if system == "aarch64-darwin"
-      then {
-        url = "https://downloads.slack-edge.com/slack-cli/slack_cli_${version}_macOS_arm64.tar.gz";
-        hash = "sha256-CaX7jvZKeUpv8iNO3tGPn6T83yCg6RmerE04hvvff30=";
-      }
-      else if system == "x86_64-linux"
-      then {
-        url = "https://downloads.slack-edge.com/slack-cli/slack_cli_${version}_linux_64-bit.tar.gz";
-        hash = "sha256-b7AFs9SfAurNKBrc/MtEZkjceEFx0OK46Au2SGc9aWo=";
-      }
-      else throw "slack-cli is unsupported on ${system}"
-    );
-
-    sourceRoot = ".";
-    dontStrip = true;
-
-    installPhase = ''
-      runHook preInstall
-      install -Dm755 bin/slack "$out/bin/slack"
-      runHook postInstall
-    '';
-
-    meta = {
-      description = "Official command-line interface for creating and managing Slack apps";
-      homepage = "https://docs.slack.dev/tools/slack-cli/";
-      license = lib.licenses.asl20;
-      mainProgram = "slack";
-      platforms = ["aarch64-darwin" "x86_64-linux"];
     };
   };
   # Cloudflare's unified CLI (technical preview,
@@ -457,64 +385,36 @@ in
   [
     awscli2
     (callPackage ./pkgs/herdr-core.nix {})
-    azure-cli
     alejandra
     antigravity-cli
-    bat
-    bitwarden-cli
     bws
     bun
     cmake
     curl
-    d2
     deadnix
-    delta
     devinCli
-    bottom
-    duf
-    dust
-    eza
     fd
     gh
     gitleaks
-    gnumake
-    gnupg
     google-cloud-sdk
-    (callPackage ./pkgs/google-colab-cli.nix {})
-    husky
-    httpie
-    hyperfine
     jq
     just
-    kubectl
-    nix-output-monitor
     nodejs_24
     originCli
     openssl
     pkg-config
     pnpm
     python313
-    procs
     ripgrep
     rustxng
-    sd
-    sops
     shellcheck
     shfmt
-    (lib.hiPrio slackCli)
     (callPackage ./pkgs/speech-cpp.nix {})
-    starship
     statix
-    tealdeer
-    (callPackage ./pkgs/textlint-ai-ja {})
-    tokei
     rustup
-    tree
     unzip
     uv
-    wget
     yq-go
-    zoxide
     zstd
   ]
   ++ lib.optionals (!isDarwin) [
@@ -530,19 +430,12 @@ in
     cursorAgent
     dshCli
     grokCli
-    llmAgentsPkgs.hunk
     llmAgentsPkgs.herdr
-    hermesCli
     llmAgentsPkgs.opencode
     (llmAgentsPkgs.pi.override {inherit bun;})
-    rtkCli
   ]
   ++ lib.optionals (enableLlmAgents && system == "aarch64-darwin") [
     (callPackage ./pkgs/obscura.nix {})
-  ]
-  ++ lib.optionals enableSourceBuiltTools [
-    mise
-    playwrightCli
   ]
   ++ lib.optionals (system == "aarch64-darwin") [
     (callPackage ./pkgs/agent-desktop.nix {})

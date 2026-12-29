@@ -60,7 +60,6 @@ in {
         ".config/herdr/config.toml".source = ../home/herdr/config.toml;
         ".config/ghostty/config.ghostty".source = ../home/ghostty/config.ghostty;
         ".inputrc".source = ../home/inputrc;
-        ".mise.toml".source = ../home/mise.toml;
         ".wezterm.lua".source =
           if isDarwin
           then ../home/wezterm/darwin.lua
@@ -231,12 +230,5 @@ in {
   programs.fzf = {
     enable = true;
     enableZshIntegration = true;
-  };
-
-  programs.tmux = {
-    enable = true;
-    clock24 = true;
-    keyMode = "vi";
-    mouse = true;
   };
 }

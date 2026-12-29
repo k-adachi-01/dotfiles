@@ -27,7 +27,7 @@
 - **Python**: `uv` を使う。`pip` / `pip3` / `python -m pip` は使わない。仮想環境は `uv venv` で作る。
 - **JavaScript**: `pnpm` を使う。`npm` / `npx` は使わない。ロックファイルは `pnpm-lock.yaml` を使い、`package-lock.json` は作らない。
 - **JS/TS lint・format・test**: Vite+（`vp`）を標準とする。Vite+ を使わないプロジェクトでは `oxlint` + `oxfmt`。Biome / ESLint / Prettier は新規導入しない。各コマンドの詳細は `vp --help` とプロジェクトの scripts を参照。
-- **ツールバージョン**: project-local `flake.nix` + `nix develop` を優先する。既存の `.mise.toml` は Nix devShell 移行までの暫定互換として扱い、mise を新しい長期運用の前提にしない。
+- **ツールバージョン**: project-local `flake.nix` + `nix develop` を使う（`mise` は廃止済み）。
 - **GitHub Actions**: `pnpm install --frozen-lockfile` と `pnpm exec` / `pnpm run` を使う。
 
 ## リポジトリ・作業ディレクトリの運用

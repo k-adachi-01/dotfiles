@@ -11,7 +11,6 @@ This repository used to be a chezmoi source tree. The target state is now:
 - `home-manager` can also build the shared Linux user profile as `.#homeConfigurations.adachi@nixos`.
 - `home-manager` manages user dotfiles, shell, git, editor, and AI-agent config.
 - Homebrew is limited to GUI casks.
-- `mise` is temporary and will be removed after active projects move to project-local `flake.nix`.
 - Agent skills are consumed from a local checkout (`path:/Users/adachi/agent-skills` flake input). See [`docs/management-policy.md`](docs/management-policy.md) for details.
 
 ## Managed Files
@@ -36,28 +35,6 @@ This repository used to be a chezmoi source tree. The target state is now:
 | `.gitleaks.toml` | secret-scanning config (extends gitleaks defaults, allowlists Nix SRI hashes) |
 | `statix.toml` | statix lint config for this repo |
 | `.github/workflows/ci.yml` | CI: lint (alejandra/statix/deadnix) + secret scan (gitleaks) on push/PR |
-
-## Japanese writing checks
-
-`textlint-ai-ja` checks Markdown and plain text with
-[`textlint-rule-preset-ai-words-ja`](https://github.com/p1ass/textlint-rule-preset-ai-words-ja).
-The CLI and dependencies are pinned in `nix/pkgs/textlint-ai-ja/` and installed
-through `nix/packages.nix` on macOS and NixOS. It uses its bundled configuration
-from any working directory, independently of a project's `.textlintrc`.
-
-```bash
-textlint-ai-ja article.md
-textlint-ai-ja notes.txt
-printf '%s\n' '文章をここに書く。' | textlint-ai-ja --stdin --stdin-filename draft.md
-```
-
-The preset's default rules are used: `no-ai-words` is enabled and
-`no-short-topic-comma` is disabled. Findings exit with status 1. Review each
-finding in context; the preset also flags words used in ordinary technical prose.
-To customize the shared defaults, edit `nix/pkgs/textlint-ai-ja/textlintrc.json`
-and rebuild. To update dependencies, edit `package.json`, regenerate the lockfile
-with `pnpm install --lockfile-only --ignore-scripts`, and update the `pnpmDeps`
-hash in `default.nix` after a build.
 
 ## AI Agent Configuration
 
@@ -241,7 +218,7 @@ git push
 The Linux PC uses a two-layer model to avoid double management:
 
 - `/etc/nixos` owns machine-specific OS settings: boot, hardware, networking, desktop services, system daemons, firewall, and the local user account.
-- This repository owns the user environment through Home Manager: CLI tools, shell, git, tmux, direnv, fzf, editors, and AI-agent config.
+- This repository owns the user environment through Home Manager: CLI tools, shell, git, direnv, fzf, editors, and AI-agent config.
 - Do not add normal development CLI packages to `/etc/nixos`; add them to `nix/packages.nix` here so macOS and NixOS share one user-level package list.
 
 Validate the user profile:
@@ -257,7 +234,7 @@ When applying it manually:
 nix run home-manager/master -- switch --flake "$HOME/dotfiles#adachi@nixos"
 ```
 
-Linux intentionally disables the private `agent-skills` mirror and macOS-only launchd / Homebrew / `~/Library` editor settings. Shared shell, git, tmux, direnv, fzf, Nixvim, WezTerm Linux config, Zed config, and AI-agent config are still managed.
+Linux intentionally disables the private `agent-skills` mirror and macOS-only launchd / Homebrew / `~/Library` editor settings. Shared shell, git, direnv, fzf, Nixvim, WezTerm Linux config, Zed config, and AI-agent config are still managed.
 
 Apply the NixOS system layer separately:
 
@@ -278,7 +255,6 @@ Credentials and secrets are not stored in this repository. After switching on a 
 gh auth login
 aws configure sso
 gcloud auth login
-az login
 ```
 
 Do not commit:

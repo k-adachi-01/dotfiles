@@ -87,7 +87,6 @@
         "Bash(vitest *)"
         "Bash(agent-browser *)"
         "Bash(agent-desktop *)"
-        "Bash(playwright-cli *)"
       ];
       deny = [
         "Bash(sudo *)"
