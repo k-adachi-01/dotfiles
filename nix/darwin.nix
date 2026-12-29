@@ -66,13 +66,9 @@
       (pkgs.callPackage ./pkgs/gen-interface-jp.nix {})
     ];
 
-  environment.systemPackages =
-    (with pkgs; [
-      vim
-    ])
-    ++ import ./packages.nix {
-      inherit pkgs inputs system;
-    };
+  environment.systemPackages = import ./packages.nix {
+    inherit pkgs inputs system;
+  };
 
   # GUI apps are Homebrew casks. Strip legacy /Applications/Nix Apps bundles
   # before ensureAppManagement runs so darwin-rebuild switch does not reset

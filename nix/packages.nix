@@ -41,42 +41,38 @@ with pkgs; let
     };
   });
   # DSH's native loader inspects V8 machine code. Nix-built Node on Apple
-  # Silicon fails with Unsupported/no-getter; use the official build only
-  # for this command, while keeping the runtime pinned in the Nix store.
-  dshNode = stdenvNoCC.mkDerivation {
-    pname = "dsh-node";
-    version = "24.22.1";
-    src = fetchurl {
-      url = "https://nodejs.org/dist/v24.22.1/node-v24.22.1-darwin-arm64.tar.gz";
-      hash = "sha256-icaCWT12zUQjP6U7FWMmTn3py7GJytFpE1xbT637wKc=";
-    };
-    dontConfigure = true;
-    dontBuild = true;
-    dontFixup = true;
-    installPhase = ''
-      runHook preInstall
-      mkdir -p $out/bin $out/share/licenses/node
-      cp bin/node $out/bin/node
-      cp LICENSE $out/share/licenses/node/
-      runHook postInstall
-    '';
-    meta = {
-      license = lib.licenses.mit;
-      platforms = ["aarch64-darwin"];
-      sourceProvenance = [lib.sourceTypes.binaryNativeCode];
-    };
-  };
+  # Silicon fails with Unsupported/no-getter; reuse the official binary
+  # pinned in security-overlay.nix and fail eval if it ever reverts to a
+  # source build.
+  dshNode = assert lib.assertMsg
+  (lib.elem lib.sourceTypes.binaryNativeCode (nodejs-slim_24.meta.sourceProvenance or []))
+  "dsh on aarch64-darwin requires the official Node binary, not Nix-built nodejs-slim_24"; nodejs-slim_24;
   cursorNode =
     if system == "aarch64-darwin"
     then
-      dshNode.overrideAttrs (_: {
+      stdenvNoCC.mkDerivation {
         pname = "cursor-node";
         version = "26.12.1";
         src = fetchurl {
           url = "https://nodejs.org/dist/v26.12.1/node-v26.12.1-darwin-arm64.tar.gz";
           hash = "sha256-GQHVOZEsAq+hDRzBJpQ6iFWn7t6+gwEZRjRw215sWeg=";
         };
-      })
+        dontConfigure = true;
+        dontBuild = true;
+        dontFixup = true;
+        installPhase = ''
+          runHook preInstall
+          mkdir -p $out/bin $out/share/licenses/node
+          cp bin/node $out/bin/node
+          cp LICENSE $out/share/licenses/node/
+          runHook postInstall
+        '';
+        meta = {
+          license = lib.licenses.mit;
+          platforms = ["aarch64-darwin"];
+          sourceProvenance = [lib.sourceTypes.binaryNativeCode];
+        };
+      }
     else
       nodejs-slim_26.overrideAttrs (_: {
         version = "26.12.1";
@@ -230,8 +226,6 @@ with pkgs; let
       platforms = ["aarch64-darwin" "x86_64-darwin" "aarch64-linux" "x86_64-linux"];
     };
   };
-  # Build with patched TLS dependencies; the official 2.1.0 binary embeds old webpki.
-  bwsCli = bws;
   # Cursor Origin CLI (https://cursor.com/docs/origin/cli). Pin the public
   # stable artifact; `origin update` writes ~/.local/bin/origin and would
   # shadow this derivation. Bump version + hashes from the URLs baked into
@@ -468,7 +462,7 @@ in
     antigravity-cli
     bat
     bitwarden-cli
-    bwsCli
+    bws
     bun
     cmake
     curl
@@ -476,15 +470,12 @@ in
     deadnix
     delta
     devinCli
-    direnv
     bottom
     duf
     dust
     eza
     fd
-    fzf
     gh
-    git
     gitleaks
     gnumake
     gnupg
@@ -497,7 +488,6 @@ in
     just
     kubectl
     nix-output-monitor
-    nixd
     nodejs_24
     originCli
     openssl
@@ -519,7 +509,6 @@ in
     (callPackage ./pkgs/textlint-ai-ja {})
     tokei
     rustup
-    tmux
     tree
     unzip
     uv

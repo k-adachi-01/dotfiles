@@ -150,7 +150,7 @@
             inherit args;
             env =
               {
-                PATH = "${config.home.homeDirectory}/.local/bin:/run/current-system/sw/bin:/usr/bin:/bin:/usr/sbin:/sbin";
+                PATH = "${config.home.homeDirectory}/.local/bin:/etc/profiles/per-user/${config.home.username}/bin:/run/current-system/sw/bin:/usr/bin:/bin:/usr/sbin:/sbin";
               }
               // lib.optionalAttrs (id == "local-codex") {
                 CODEX_PATH = "/run/current-system/sw/bin/codex";
