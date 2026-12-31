@@ -25,10 +25,10 @@
 ## パッケージマネージャー・ツールチェーン
 
 - **Python**: `uv` を使う。`pip` / `pip3` / `python -m pip` は使わない。仮想環境は `uv venv` で作る。
-- **JavaScript**: `pnpm` を使う。`npm` / `npx` は使わない。ロックファイルは `pnpm-lock.yaml` を使い、`package-lock.json` は作らない。
-- **JS/TS lint・format・test**: Vite+（`vp`）を標準とする。Vite+ を使わないプロジェクトでは `oxlint` + `oxfmt`。Biome / ESLint / Prettier は新規導入しない。各コマンドの詳細は `vp --help` とプロジェクトの scripts を参照。
-- **ツールバージョン**: project-local `flake.nix` + `nix develop` を使う（`mise` は廃止済み）。
-- **GitHub Actions**: `pnpm install --frozen-lockfile` と `pnpm exec` / `pnpm run` を使う。
+- **TypeScript / JavaScript**: 新規開発は Bun 1.5 を project-local の Nix flake / devShell で固定する。依存管理は `bun install` と `bun.lock`、スクリプトとローカル CLI は `bun run`、実行も原則 Bun を使う。既存プロジェクトでは指定のツールとロックファイルを維持し、混用しない。
+- **検証と配布**: `bun check`、`bun lint`、`bun fmt --check`、`bun test`、`bun build` を優先する。同名の scripts を確認し、必要なら `--no-script` を使う。単体 CLI は `bun build --compile` を検討する。AWS CDK、Lambda の Node.js ランタイム、Vite/Vitest 固有機能などは必要な範囲と理由を README に記す。
+- **依存と CI**: bunfig.toml の install で linker を isolated、minimumReleaseAge を原則 259200 秒に設定する。依存の lifecycle scripts は package.json の trustedDependencies に審査済みのものだけを列挙する（初期値は空配列）。GitHub Actions でも同じ Bun を使い、`bun install --frozen-lockfile` 後にローカルと同じ検証を実行する。
+- **ツールバージョン**: project-local の `flake.nix` と `nix develop` で管理する。
 
 ## リポジトリ・作業ディレクトリの運用
 

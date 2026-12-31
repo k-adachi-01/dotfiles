@@ -497,7 +497,7 @@ cd ~/src/<project>
 # 1. flake.nix 追加（macos-nix-migration.md の template）
 # 2. .envrc: use flake
 direnv allow
-# 3. 開発コマンド検証
+# 3. 既存の pnpm プロジェクトの検証（新規は Bun で bun install --frozen-lockfile と bun test）
 nix develop -c node --version
 nix develop -c pnpm install --frozen-lockfile
 nix develop -c pnpm test   # 存在する場合のみ

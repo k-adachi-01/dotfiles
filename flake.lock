@@ -3,7 +3,7 @@
     "agent-skills": {
       "flake": false,
       "locked": {
-        "narHash": "sha256-n1Bs5XXzUeE1WonW9M4hL5jiETr1P5x2jjxDirwWbbQ=",
+        "narHash": "sha256-yk5Gu/fK3cRB1WeAYMuOVqI4gumagWx31KffpbfIVzc=",
         "path": "/Users/adachi/agent-skills",
         "type": "path"
       },

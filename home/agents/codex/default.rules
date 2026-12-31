@@ -1,3 +1,5 @@
+prefix_rule(pattern=["bun", "--version"], decision="allow")
+prefix_rule(pattern=["bun", "--help"], decision="allow")
 prefix_rule(pattern=["sort"], decision="allow")
 
 prefix_rule(pattern=["git", "status"], decision="allow")

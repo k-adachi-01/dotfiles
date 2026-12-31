@@ -237,7 +237,7 @@ in
     alejandra
     antigravity-cli
     bws
-    bun
+    (import ./bun.nix {inherit pkgs;})
     cmake
     curl
     deadnix

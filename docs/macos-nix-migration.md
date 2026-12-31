@@ -837,6 +837,8 @@ Python バージョンと uv は project-local flake.nix で固定する。
 
 ### 6.2 JavaScript / TypeScript
 
+新規開発は Bun 1.5 を使う。以下の例では dotfiles の `nix/bun.nix` を flake と同じディレクトリへ `bun.nix` としてコピーし、Git に追加する。Node は互換性が必要な場合だけ残す。CI と依存管理の方針は [共通ルール](../home/ai/AGENTS.md) を参照。
+
 使わない:
 
 ```text
@@ -848,22 +850,22 @@ package-lock.json
 使う:
 
 ```bash
-pnpm install
-pnpm exec <command>
-pnpm run <script>
+bun install
+bun run <command>
+bun run <script>
 ```
 
 プロジェクトに必要なもの:
 
 ```text
-pnpm-lock.yaml
+bun.lock
 package.json の packageManager
 ```
 
 長期方針:
 
 ```text
-Node と pnpm のバージョンは mise ではなく project-local flake.nix で固定する。
+Bun と必要な Node のバージョンは mise ではなく project-local flake.nix で固定する。
 ```
 
 ## 7. mise 廃止手順
@@ -896,7 +898,7 @@ Node と pnpm のバージョンは mise ではなく project-local flake.nix �
 7. 同じ流れを主要プロジェクトで繰り返す。
 8. 最後に `nix/packages.nix` から `mise` を削除する。
 
-### 7.3 Node/pnpm プロジェクト用 flake template
+### 7.3 Bun プロジェクト用 flake template
 
 ```nix
 {
@@ -930,7 +932,7 @@ Node と pnpm のバージョンは mise ではなく project-local flake.nix �
           default = pkgs.mkShell {
             packages = with pkgs; [
               nodejs_24
-              pnpm
+              (import ./bun.nix { inherit pkgs; })
               just
               jq
               ripgrep
@@ -991,12 +993,12 @@ kubectl
 ```bash
 nix develop
 node --version
-pnpm --version
+bun --version
 python --version
 uv --version
-pnpm install --frozen-lockfile
-pnpm test
-pnpm build
+bun install --frozen-lockfile
+bun test
+bun run build
 ```
 
 存在しない script は実行しません。実際にそのプロジェクトで使っているコマンドを確認してから検証します。

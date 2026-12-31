@@ -22,7 +22,7 @@ cd ~/.config/nix-darwin/home/macos-ai
 ```bash
 ./optimize-macos-for-ai-agents.sh --run claude
 # テストを実行するプロジェクト内での同等の例
-caffeinate -i pnpm run test
+caffeinate -i bun test
 ```
 
 指定コマンドはすぐに起動します。終了までアイドルスリープを抑え、画面の消灯は許可します。既存のプロセスなら `caffeinate -i -w 1234` に対象の PID を指定します。`pmset -g assertions` で確認できます。蓋を閉じた場合や電池切れには対応できません。
