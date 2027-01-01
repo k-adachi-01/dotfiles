@@ -20,8 +20,7 @@
         "bash"
         "${config.home.homeDirectory}/.codex/notify.sh"
       ];
-      # Keep this event in config.toml: hooks.json's UserPromptSubmit is
-      # app-owned (reason-network). Codex loads both hook sources together.
+      # Preserve third-party UserPromptSubmit hooks in hooks.json.
       hooks.UserPromptSubmit = [
         {
           hooks = [

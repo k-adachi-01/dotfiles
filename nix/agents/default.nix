@@ -37,6 +37,13 @@ in {
 
   config = lib.mkMerge [
     {
+      home.activation.removeReasonNetwork =
+        lib.hm.dag.entryBetween
+        ["mergeCodexConfig" "mergeCodexHooks" "mergeCursorMcp" "mergeAgyMcp"]
+        ["writeBoundary"] ''
+          run ${pkgs.python3.withPackages (ps: [ps.tomlkit])}/bin/python ${./remove-reason-network.py}
+        '';
+
       home.file =
         {
           # Class B: agents.md target reads this but never writes to it, so an

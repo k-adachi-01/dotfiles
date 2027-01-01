@@ -48,7 +48,7 @@ Devin・Codex・Kiro・Piは、ユーザー入力の受付時にHEADを記録し
 
 更新するのは、仕様・使い方・運用手順が変わって古くなった説明と、この作業に直接対応するissueの完了・ブロック・重要な方針変更だけ。作業ログや細かな進捗、同じ内容のコメントは追加しない。issue IDが会話やブランチ名にあるだけでは更新しない。必要な更新が済んでいればそのまま終了する。ユーザーが明示的に更新を依頼した場合は、その依頼に従う。
 
-Codexでは `hooks.json` の `UserPromptSubmit` をreason-networkが使うため、開始時の記録だけを `config.toml` のinline hookに宣言する。公式仕様に従って両ソースを併用し、既存のhook配列を置き換えない。併用時はCodexが起動時に警告を出すことがある。新しいhook定義は `/hooks` でtrustしてから利用する。Piのextension変更は再読み込みまたは再起動で反映する。
+Codexでは `hooks.json` の `UserPromptSubmit` に他のツールが登録したフックを残すため、開始時の記録だけを `config.toml` のinline hookに宣言する。公式仕様に従って両ソースを併用し、既存のhook配列を置き換えない。併用時はCodexが起動時に警告を出すことがある。新しいhook定義は `/hooks` でtrustしてから利用する。Piのextension変更は再読み込みまたは再起動で反映する。
 
 ## 3. 移行状況（この表は各PRの完了時に更新する）
 
